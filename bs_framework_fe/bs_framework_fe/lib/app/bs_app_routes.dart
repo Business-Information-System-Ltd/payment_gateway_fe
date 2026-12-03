@@ -73,12 +73,7 @@ class BsAppRoutes {
               name: BsRouteNames.sampleMaterialWidgets,
               path: '/sample/material-widgets',
               builder: (context, state) => const MaterialWidgetsGalleryPage(),
-            ),
-          
-            
-            
-           
-       
+            ),      
             GoRoute(
               name: BsRouteNames.settingsProfile,
               path: '/settings/profile',
@@ -98,3 +93,4 @@ class BsAppRoutes {
     );
   }
 }
+

@@ -24,3 +24,4 @@ import 'app/bs_app.dart';
 void main() {
   runApp(const ProviderScope(child: BsApp()));
 }
+

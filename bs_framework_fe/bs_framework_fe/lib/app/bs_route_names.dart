@@ -18,7 +18,9 @@
 */
 class BsRouteNames {
   const BsRouteNames._();
-
+  
+  static const login = 'login';
+  static const signup = 'signup';
   static const home = 'home';
   static const sampleMasterList = 'sampleMasterList';
   static const sampleMasterForm = 'sampleMasterForm';
