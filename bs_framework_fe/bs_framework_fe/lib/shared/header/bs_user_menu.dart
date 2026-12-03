@@ -16,6 +16,7 @@
 
 ===============================================================================
 */
+import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,7 +49,21 @@ class BsUserMenu extends ConsumerWidget {
         const PopupMenuItem(value: 'Change Password', child: Text('Change Password')),
         const PopupMenuItem(value: 'Preferences', child: Text('Preferences')),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'Sign out', child: Text('Sign out')),
+        PopupMenuItem<String>(
+  child: TextButton(
+    onPressed: () {
+      Navigator.pop(context); // Popup menu ကိုပိတ်မယ်
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => const LoginPage(),
+        ),
+        (route) => false, 
+      );
+    },
+    child: const Text('Sign out'),
+  ),
+),
       ],
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
