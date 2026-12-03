@@ -76,6 +76,17 @@ class BsAppRoutes {
            
             
             
+            GoRoute(
+              name: BsRouteNames.login,
+              path: '/login',
+              builder: (context, state) => const LoginPage(),
+           ),
+
+            GoRoute(
+              name: BsRouteNames.signup,
+              path: '/signup',
+               builder: (context, state) => const SignupPage(),
+              ),
            
        
             GoRoute(
@@ -97,3 +108,4 @@ class BsAppRoutes {
     );
   }
 }
+
