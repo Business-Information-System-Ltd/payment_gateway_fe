@@ -73,4 +73,5 @@ class UserRepository {
   Future<void> deleteUser(int id) {
     return _apiService.deleteUser(id);
   }
+  
 }
