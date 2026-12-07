@@ -299,13 +299,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(color: _muted, fontSize: 14),
                 ),
                 TextButton(
-                   onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const SignUpPage(),
-                                ),
-                              );
-                            },
+                  onPressed: widget.onCreateAccount,
                   style: TextButton.styleFrom(
                     foregroundColor: _blue,
                     padding: EdgeInsets.zero,
@@ -313,12 +307,11 @@ class _LoginPageState extends State<LoginPage> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: const Text(
-                    
                     'Create an account',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-              ],
+              ]
             ),
             const SizedBox(height: 18),
             const Divider(color: Color(0xFFE7EBF1)),

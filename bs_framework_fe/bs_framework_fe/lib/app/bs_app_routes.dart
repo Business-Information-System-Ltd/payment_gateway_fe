@@ -17,6 +17,7 @@
 ===============================================================================
 */
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/login_page.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../modules/settings/settings_profile_page.dart';
@@ -48,6 +49,11 @@ class BsAppRoutes {
               name: BsRouteNames.home,
               path: '/',
               builder: (context, state) => const SampleHomePage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.settingsSystem,
+              path: '/sample/dashboard',
+              builder: (context, state) => const CustomerLoginSuccessPage(),
             ),
             GoRoute(
               name: BsRouteNames.sampleMasterList,
@@ -84,6 +90,7 @@ class BsAppRoutes {
               path: '/settings/system',
               builder: (context, state) => const SettingsSystemPage(),
             ),
+
           ],
         ),
       ],
