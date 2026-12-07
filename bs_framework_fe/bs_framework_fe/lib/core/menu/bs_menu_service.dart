@@ -38,6 +38,12 @@ class BsMenuService {
         moduleCode: 'COMMON',
         children: <BsMenuItem>[
           BsMenuItem(
+            title: 'Customer Dashboard',
+            routePath: '/customer/dashboard',
+            icon: Icons.people_alt_outlined,
+            // permissionCode: 'COMMON.BRANCH.VIEW',
+          ),
+          BsMenuItem(
             title: 'Branch',
             routePath: '/common/branches',
             icon: Icons.account_tree_outlined,

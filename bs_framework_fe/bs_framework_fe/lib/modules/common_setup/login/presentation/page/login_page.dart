@@ -323,7 +323,7 @@ class _LoginPageState extends State<LoginPage> {
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-              ],
+              ]
             ),
             const SizedBox(height: 18),
             const Divider(color: Color(0xFFE7EBF1)),
