@@ -1,6 +1,6 @@
-import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
 import 'package:flutter/material.dart';
-
+import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
 
 typedef LoginCallback = void Function(String email, String password);
 
@@ -35,6 +35,14 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
+  void _openMerchantRegistration() {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const MerchantRegistrationPage(gatewayId: 1),
+    ),
+  );
+}
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -48,6 +56,19 @@ class _LoginPageState extends State<LoginPage> {
     widget.onLogin?.call(
       _emailController.text.trim(),
       _passwordController.text,
+    );
+  }
+
+  void _openSignUp() {
+    if (widget.onCreateAccount != null) {
+      widget.onCreateAccount!.call();
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SignUpPage(),
+      ),
     );
   }
 
@@ -114,25 +135,15 @@ class _LoginPageState extends State<LoginPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildBrandMark(),
-            const SizedBox(height: 22),
-            const Text(
-              'Welcome back',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: _navy,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.7,
-              ),
-            ),
+            
+           
             const SizedBox(height: 8),
             const Text(
-              'Sign in to continue to your account',
+              'Sign In to your Account',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: _muted,
-                fontSize: 14,
+                color: Color.fromARGB(255, 9, 10, 12),
+                fontSize: 20,
                 height: 1.4,
               ),
             ),
@@ -152,7 +163,8 @@ class _LoginPageState extends State<LoginPage> {
               validator: (value) {
                 final email = value?.trim() ?? '';
                 if (email.isEmpty) return 'Please enter your email';
-                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                    .hasMatch(email)) {
                   return 'Enter a valid email address';
                 }
                 return null;
@@ -299,13 +311,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(color: _muted, fontSize: 14),
                 ),
                 TextButton(
-                   onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const SignUpPage(),
-                                ),
-                              );
-                            },
+                  onPressed: _openSignUp,
                   style: TextButton.styleFrom(
                     foregroundColor: _blue,
                     padding: EdgeInsets.zero,
@@ -313,7 +319,6 @@ class _LoginPageState extends State<LoginPage> {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: const Text(
-                    
                     'Create an account',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
@@ -332,7 +337,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(color: _muted, fontSize: 13),
                 ),
                 InkWell(
-                  onTap: widget.onMerchantRegistration,
+                  onTap: _openMerchantRegistration,
                   borderRadius: BorderRadius.circular(5),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 4),

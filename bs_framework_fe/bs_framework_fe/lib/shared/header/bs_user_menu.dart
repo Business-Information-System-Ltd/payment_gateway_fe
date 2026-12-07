@@ -1,78 +1,110 @@
 /*
 ===============================================================================
- BizSoft Frontend Framework
+BizSoft Frontend Framework
 ===============================================================================
 
- File Name    : bs_user_menu.dart
- Purpose      : Header current user menu widget.
- Company      : BizSoft Systems
- Created By   : BizSoft Frontend Framework Team
-
- Notes        :
- - This is a common framework widget or source file.
- - Do not add FAR, HR, Partner, or module-specific business logic here unless this file is inside a module folder.
- - Use Theme.of(context) to support future theme changes where UI styling is needed.
- - Business screens should use BizSoft reusable widgets instead of raw Flutter widgets.
+File Name    : bs_user_menu.dart
+Purpose      : Header current user menu widget.
+Company      : BizSoft Systems
+Created By   : BizSoft Frontend Framework Team
 
 ===============================================================================
 */
-import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/login_page.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/bs_permission_provider.dart';
 import '../../core/footer/bs_footer_message_provider.dart';
 
+import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/login_page.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/controller/merchant_registration_controller.dart';
+
 class BsUserMenu extends ConsumerWidget {
   const BsUserMenu({super.key});
+
+
+  void _handleSelection(
+    BuildContext context,
+    WidgetRef ref,
+    String value,
+  ) {
+    if (value == 'Sign out') {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+         builder: (_) => const LoginPage(),
+        ),
+        (route) => false,
+      );
+      return;
+    }
+
+    ref
+        .read(bsFooterMessageProvider.notifier)
+        .showInfo('$value selected');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(bsCurrentUserProvider);
+    final theme = Theme.of(context);
+
     return PopupMenuButton<String>(
       tooltip: 'User menu',
       offset: const Offset(0, 44),
-      onSelected: (value) => ref.read(bsFooterMessageProvider.notifier).showInfo('$value selected'),
+      onSelected: (value) => _handleSelection(context, ref, value),
       itemBuilder: (context) => [
-        PopupMenuItem(
+        PopupMenuItem<String>(
           enabled: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(user.displayName, style: Theme.of(context).textTheme.titleSmall),
-              Text(user.roles.join(', '), style: Theme.of(context).textTheme.bodySmall),
+              Text(user.displayName, style: theme.textTheme.titleSmall),
+              Text(user.roles.join(', '), style: theme.textTheme.bodySmall),
             ],
           ),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'Profile', child: Text('Profile')),
-        const PopupMenuItem(value: 'Change Password', child: Text('Change Password')),
-        const PopupMenuItem(value: 'Preferences', child: Text('Preferences')),
-        const PopupMenuDivider(),
-        PopupMenuItem<String>(
-        child: TextButton(
-          onPressed: () {
-              Navigator.pop(context); 
-
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const LoginPage(),
+        const PopupMenuItem<String>(
+          value: 'Profile',
+          child: Text('Profile'),
         ),
-        (route) => false, 
-      );
-    },
-    child: const Text('Sign out'),
-  ),  ),   ],
+        const PopupMenuItem<String>(
+          value: 'Change Password',
+          child: Text('Change Password'),
+        ),
+        const PopupMenuItem<String>(
+          value: 'Preferences',
+          child: Text('Preferences'),
+        ),
+        const PopupMenuDivider(),
+        const PopupMenuItem<String>(
+          value: 'Sign out',
+          child: Row(
+            children: [
+              Icon(Icons.logout),
+              SizedBox(width: 12),
+              Text('Sign out'),
+            ],
+          ),
+        ),
+      ],
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircleAvatar(radius: 13, child: Icon(Icons.person_outline, size: 17)),
+            const CircleAvatar(
+              radius: 13,
+              child: Icon(Icons.person_outline, size: 17),
+            ),
             const SizedBox(width: 8),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(user.displayName, overflow: TextOverflow.ellipsis),
+              child: Text(
+                user.displayName,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             const Icon(Icons.keyboard_arrow_down, size: 18),
           ],
