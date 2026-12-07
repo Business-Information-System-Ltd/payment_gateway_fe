@@ -1,70 +1,44 @@
-/*
-===============================================================================
- BizSoft Payment Gateway
-===============================================================================
 
- File Name    : main.dart
- Purpose      : Application entry point.
- Company      : BizSoft Systems
-
-===============================================================================
-*/
-
+import 'package:bizsoft_frontend_framework/app/bs_app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bizsoft_frontend_framework/app/bs_app_routes.dart';
 
-import 'modules/common_setup/login/route/customer_login_route.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
   runApp(
     const ProviderScope(
-      child: MyApp(),
+      child: BsApp(),
     ),
   );
 }
 
-// ============================================================================
-// MY APP
-// ============================================================================
-
 class MyApp extends StatelessWidget {
-  const MyApp({
-    super.key,
-  });
+  const MyApp({super.key});
+
+  // Keep one router instance.
+  static final _router = BsAppRoutes.createRouter();
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      // ------------------------------------------------------------
-      // APP CONFIGURATION
-      // ------------------------------------------------------------
-
+    return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-
       title: 'Payment Gateway',
-
-      // ------------------------------------------------------------
-      // THEME
-      // ------------------------------------------------------------
 
       theme: ThemeData(
         useMaterial3: true,
-
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF3169D4),
           brightness: Brightness.light,
         ),
-
         scaffoldBackgroundColor: const Color(0xFFF7F8FA),
-
         appBarTheme: const AppBarTheme(
           centerTitle: false,
           elevation: 0,
           backgroundColor: Colors.white,
           foregroundColor: Color(0xFF1D2939),
         ),
-
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF3169D4),
@@ -75,7 +49,6 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
@@ -99,7 +72,6 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-
         cardTheme: CardThemeData(
           color: Colors.white,
           elevation: 1,
@@ -109,11 +81,7 @@ class MyApp extends StatelessWidget {
         ),
       ),
 
-      // ------------------------------------------------------------
-      // HOME PAGE
-      // ------------------------------------------------------------
-
-      home: const CustomerLoginRoute(),
+      routerConfig: _router,
     );
   }
 }

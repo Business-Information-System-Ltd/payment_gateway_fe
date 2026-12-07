@@ -27,7 +27,7 @@ import '../../core/auth/bs_customer_auth_provider.dart';
 import '../../core/auth/bs_permission_provider.dart';
 import '../../core/footer/bs_footer_message_provider.dart';
 
-import '../../modules/common_setup/login/route/customer_login_route.dart';
+import 'package:go_router/go_router.dart';
 class BsUserMenu extends ConsumerWidget {
   const BsUserMenu({
     super.key,
@@ -151,13 +151,7 @@ class BsUserMenu extends ConsumerWidget {
                 // GO BACK TO CUSTOMER LOGIN
                 // --------------------------------------------------
 
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        const CustomerLoginRoute(),
-                  ),
-                  (route) => false,
-                );
+              context.go('/login');
               } catch (e) {
                 if (!context.mounted) {
                   return;

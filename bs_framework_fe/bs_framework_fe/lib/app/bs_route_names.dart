@@ -22,7 +22,6 @@ class BsRouteNames {
   static const login = 'login';
   static const signup = 'signup';
   static const home = 'home';
-  static const dashboard = 'dashboard';
   static const sampleMasterList = 'sampleMasterList';
   static const sampleMasterForm = 'sampleMasterForm';
   static const sampleLookup = 'sampleLookup';
@@ -43,4 +42,6 @@ class BsRouteNames {
   static const farAssetRegisterReport = 'farAssetRegisterReport';
   static const settingsProfile = 'settingsProfile';
   static const settingsSystem = 'settingsSystem';
+  static const customerLogin = 'customerLogin';
+static const customerDashboard = 'customerDashboard';
 }

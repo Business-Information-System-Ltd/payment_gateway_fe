@@ -16,7 +16,6 @@
 
 ===============================================================================
 */
-import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/login_page.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -36,25 +35,37 @@ class BsAppRoutes {
 
   static GoRouter createRouter() {
     return GoRouter(
-      initialLocation: '/',
+      initialLocation: '/login',
       redirect: (context, state) {
         // Add authentication redirect here later.
         return null;
       },
       routes: [
+        GoRoute(
+          path: '/login',
+          name: BsRouteNames.customerLogin,
+          builder: (context, state) =>
+              const CustomerLoginRoute(),
+        ),
         ShellRoute(
           builder: (context, state, child) => BsAppShell(child: child),
           routes: [
+            
+            GoRoute(
+            name: BsRouteNames.customerDashboard,
+            path: '/customer/dashboard',
+            builder: (context, state) =>
+                const CustomerLoginSuccessPage(),
+          ),
+
+        
+         
             GoRoute(
               name: BsRouteNames.home,
               path: '/',
               builder: (context, state) => const SampleHomePage(),
             ),
-            GoRoute(
-              name: BsRouteNames.settingsSystem,
-              path: '/sample/dashboard',
-              builder: (context, state) => const CustomerLoginSuccessPage(),
-            ),
+            
             GoRoute(
               name: BsRouteNames.sampleMasterList,
               path: '/sample/master-list',
