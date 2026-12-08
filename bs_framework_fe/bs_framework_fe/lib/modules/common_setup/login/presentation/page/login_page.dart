@@ -9,14 +9,12 @@ class LoginPage extends StatefulWidget {
     super.key,
     this.onLogin,
     this.onGoogleLogin,
-    this.onForgotPassword,
     this.onCreateAccount,
     this.onMerchantRegistration,
   });
 
   final LoginCallback? onLogin;
   final VoidCallback? onGoogleLogin;
-  final VoidCallback? onForgotPassword;
   final VoidCallback? onCreateAccount;
   final VoidCallback? onMerchantRegistration;
 
@@ -207,20 +205,8 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
 
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: widget.onForgotPassword,
-                style: TextButton.styleFrom(
-                  foregroundColor: _blue,
-                  padding: const EdgeInsets.only(top: 12, bottom: 4),
-                ),
-                child: const Text(
-                  'Forgot password?',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
+           
+            
             const SizedBox(height: 16),
 
             SizedBox(

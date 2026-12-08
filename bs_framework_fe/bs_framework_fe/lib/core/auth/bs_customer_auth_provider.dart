@@ -120,3 +120,10 @@ class CustomerAuthController {
     return storage.getCustomer();
   }
 }
+
+final customerProfileProvider =
+    FutureProvider<Map<String, dynamic>?>((ref) async {
+  final storage = ref.watch(customerAuthStorageProvider);
+
+  return storage.getCustomer();
+});

@@ -29,6 +29,7 @@ import '../sample/sample_master_list_page.dart';
 import '../sample/sample_report_page.dart';
 import '../shared/layout/bs_app_shell.dart';
 import 'bs_route_names.dart';
+import 'package:bizsoft_frontend_framework/modules/settings/settings_profile_page.dart';
 
 class BsAppRoutes {
   const BsAppRoutes._();
@@ -58,7 +59,12 @@ class BsAppRoutes {
                 const CustomerLoginSuccessPage(),
           ),
 
-        
+            GoRoute(
+            path: '/customer/profile',
+            builder: (context, state) {
+            return const SettingsProfilePage();
+              },
+             ),
          
             GoRoute(
               name: BsRouteNames.home,

@@ -167,10 +167,30 @@ final bsMockUsersProvider =
           4,
           7,
         ],
+        defaultLegalEntityId: 3,
+        permissions: commonPermissions,
+      ),
+
+       'u003': BsUserContext(
+        userId: 'u003',
+        displayName: 'Myo Zaw ',
+        email: 'mzawburmese@gmail.com',
+        roles: [
+          'User',
+        ],
+        allowedCompanyIds: [
+          'BIZSOFT',
+        ],
+        allowedLegalEntityIds: [
+          1,
+          4,
+          7,
+        ],
         defaultLegalEntityId: 1,
         permissions: commonPermissions,
       ),
     };
+    
   },
 );
 
