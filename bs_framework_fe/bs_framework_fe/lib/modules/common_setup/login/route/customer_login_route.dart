@@ -872,7 +872,7 @@ class _CustomerLoginRouteState extends ConsumerState<CustomerLoginRoute> {
       );
 
       // Login success: navigate through GoRouter.
-      context.go('/customer/dashboard');
+      context.go('/');
     } catch (e) {
       if (!mounted) return;
 
@@ -1173,104 +1173,6 @@ class _CustomerLoginSuccessPageState
               constraints: const BoxConstraints(maxWidth: 700),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 20),
-
-                  const Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                    size: 70,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  Text(
-                    'Welcome, $name',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-
-                  const SizedBox(height: 30),
-
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Customer Information',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          _CustomerInfoRow(
-                            icon: Icons.badge_outlined,
-                            label: 'Customer ID',
-                            value: customerId,
-                          ),
-                          const Divider(),
-
-                          _CustomerInfoRow(
-                            icon: Icons.person_outline,
-                            label: 'Name',
-                            value: name,
-                          ),
-                          const Divider(),
-
-                          _CustomerInfoRow(
-                            icon: Icons.email_outlined,
-                            label: 'Email',
-                            value: email,
-                          ),
-                          const Divider(),
-
-                          _CustomerInfoRow(
-                            icon: Icons.phone_outlined,
-                            label: 'Phone',
-                            value: phone,
-                          ),
-                          const Divider(),
-
-                          _CustomerInfoRow(
-                            icon: Icons.location_on_outlined,
-                            label: 'Address',
-                            value: address,
-                          ),
-                          const Divider(),
-
-                          _CustomerInfoRow(
-                            icon: Icons.account_circle_outlined,
-                            label: 'Username',
-                            value: username,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton.icon(
-                      onPressed: _loggingOut ? null : _logout,
-                      icon: _loggingOut
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(Icons.logout),
-                      label: Text(
-                        _loggingOut ? 'Signing out...' : 'Sign Out',
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ),
           ),
