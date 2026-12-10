@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -6,27 +7,39 @@ class CustomerAuthStorage {
   CustomerAuthStorage();
 
   // ============================================================
-  // Storage Keys
+  // STORAGE KEYS
   // ============================================================
 
   static const String _tokenKey = 'customer_auth_token';
   static const String _customerKey = 'customer_data';
 
   // ============================================================
-  // Save Login Data
+  // SAVE LOGIN DATA
   // ============================================================
 
   Future<void> saveLogin({
     required String token,
     required Map<String, dynamic> customer,
   }) async {
+    // Validate token.
+    if (token.trim().isEmpty) {
+      throw Exception('Authentication token is empty.');
+    }
+
+    // Validate customer data.
+    if (customer.isEmpty) {
+      throw Exception('Customer data is empty.');
+    }
+
     final prefs = await SharedPreferences.getInstance();
 
+    // Save authentication token.
     await prefs.setString(
       _tokenKey,
-      token,
+      token.trim(),
     );
 
+    // Save actual logged-in customer data.
     await prefs.setString(
       _customerKey,
       jsonEncode(customer),
@@ -34,7 +47,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Token
+  // GET TOKEN
   // ============================================================
 
   Future<String?> getToken() async {
@@ -44,7 +57,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Customer Data
+  // GET CUSTOMER DATA
   // ============================================================
 
   Future<Map<String, dynamic>?> getCustomer() async {
@@ -68,13 +81,13 @@ class CustomerAuthStorage {
       }
 
       return null;
-    } catch (_) {
+    } catch (e) {
       return null;
     }
   }
 
   // ============================================================
-  // Check Login Status
+  // CHECK LOGIN STATUS
   // ============================================================
 
   Future<bool> isLoggedIn() async {
@@ -84,7 +97,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Logout
+  // LOGOUT
   // ============================================================
 
   Future<void> logout() async {
@@ -95,7 +108,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Clear All Customer Auth Data
+  // CLEAR ALL CUSTOMER AUTH DATA
   // ============================================================
 
   Future<void> clear() async {
@@ -106,7 +119,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Customer Name
+  // GET CUSTOMER NAME
   // ============================================================
 
   Future<String?> getCustomerName() async {
@@ -126,7 +139,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Customer Email
+  // GET CUSTOMER EMAIL
   // ============================================================
 
   Future<String?> getCustomerEmail() async {
@@ -146,7 +159,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Customer Phone
+  // GET CUSTOMER PHONE
   // ============================================================
 
   Future<String?> getCustomerPhone() async {
@@ -166,7 +179,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Customer Address
+  // GET CUSTOMER ADDRESS
   // ============================================================
 
   Future<String?> getCustomerAddress() async {
@@ -186,7 +199,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Customer ID
+  // GET CUSTOMER ID
   // ============================================================
 
   Future<int?> getCustomerId() async {
@@ -210,7 +223,7 @@ class CustomerAuthStorage {
   }
 
   // ============================================================
-  // Get Username
+  // GET USERNAME
   // ============================================================
 
   Future<String?> getUsername() async {
@@ -227,5 +240,6 @@ class CustomerAuthStorage {
     }
 
     return username.toString();
+  
   }
 }

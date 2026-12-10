@@ -1,3 +1,4 @@
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
 import 'package:flutter/material.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
@@ -9,14 +10,12 @@ class LoginPage extends StatefulWidget {
     super.key,
     this.onLogin,
     this.onGoogleLogin,
-    this.onForgotPassword,
     this.onCreateAccount,
     this.onMerchantRegistration,
   });
 
   final LoginCallback? onLogin;
   final VoidCallback? onGoogleLogin;
-  final VoidCallback? onForgotPassword;
   final VoidCallback? onCreateAccount;
   final VoidCallback? onMerchantRegistration;
 
@@ -35,10 +34,15 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
-  void _openMerchantRegistration() {
+void _openMerchantRegistration() {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => const MerchantRegistrationPage(gatewayId: 1),
+      builder: (_) => MerchantRegistrationPage(
+        gatewayId: 1,
+        apiService: MerchantApiService(
+          baseUrl: 'http://127.0.0.1:8000',
+        ),
+      ),
     ),
   );
 }
@@ -207,20 +211,8 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
 
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: widget.onForgotPassword,
-                style: TextButton.styleFrom(
-                  foregroundColor: _blue,
-                  padding: const EdgeInsets.only(top: 12, bottom: 4),
-                ),
-                child: const Text(
-                  'Forgot password?',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
+           
+            
             const SizedBox(height: 16),
 
             SizedBox(
