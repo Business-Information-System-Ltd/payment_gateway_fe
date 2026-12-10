@@ -270,7 +270,7 @@ class _MerchantRegistrationPageState
             _buildLabel('Password'),
             _buildTextField(
               controller: _passwordController,
-              hint: 'At least 12 characters',
+              hint: 'At least 8 characters',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: !_passwordVisible,
               suffixIcon: _visibilityButton(
@@ -282,8 +282,8 @@ class _MerchantRegistrationPageState
               validator: (value) {
                 final error = _required(value, 'Password');
                 if (error != null) return error;
-                if (value!.length < 12) {
-                  return 'Password must be at least 12 characters';
+                if (value!.length < 8) {
+                  return 'Password must be at least 8 characters';
                 }
                 return null;
               },

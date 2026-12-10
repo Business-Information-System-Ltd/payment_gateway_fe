@@ -1,6 +1,8 @@
-import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
+
 import 'package:flutter/material.dart';
+
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/route/merchants_registration_route.dart';
 
 typedef LoginCallback = void Function(String email, String password);
 
@@ -33,13 +35,19 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
+  // Open Merchant Registration
   void _openMerchantRegistration() {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => const MerchantRegistrationPage(gatewayId: 1),
-    ),
-  );
-}
+    if (widget.onMerchantRegistration != null) {
+      widget.onMerchantRegistration!.call();
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MerchantsRegistrationRoute(),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -48,6 +56,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  // Login Form Submit
   void _submitLogin() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -57,6 +66,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  // Open Sign Up Page
   void _openSignUp() {
     if (widget.onCreateAccount != null) {
       widget.onCreateAccount!.call();
@@ -133,9 +143,8 @@ class _LoginPageState extends State<LoginPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            
-           
             const SizedBox(height: 8),
+
             const Text(
               'Sign In to your Account',
               textAlign: TextAlign.center,
@@ -145,10 +154,12 @@ class _LoginPageState extends State<LoginPage> {
                 height: 1.4,
               ),
             ),
+
             const SizedBox(height: 30),
 
             const _FieldLabel('Email address'),
             const SizedBox(height: 8),
+
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
@@ -160,18 +171,25 @@ class _LoginPageState extends State<LoginPage> {
               ),
               validator: (value) {
                 final email = value?.trim() ?? '';
-                if (email.isEmpty) return 'Please enter your email';
+
+                if (email.isEmpty) {
+                  return 'Please enter your email';
+                }
+
                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                     .hasMatch(email)) {
                   return 'Enter a valid email address';
                 }
+
                 return null;
               },
             ),
+
             const SizedBox(height: 20),
 
             const _FieldLabel('Password'),
             const SizedBox(height: 8),
+
             TextFormField(
               controller: _passwordController,
               obscureText: !_passwordVisible,
@@ -182,7 +200,8 @@ class _LoginPageState extends State<LoginPage> {
                 hint: 'Enter your password',
                 prefixIcon: Icons.lock_outline_rounded,
                 suffixIcon: IconButton(
-                  tooltip: _passwordVisible ? 'Hide password' : 'Show password',
+                  tooltip:
+                      _passwordVisible ? 'Hide password' : 'Show password',
                   onPressed: () {
                     setState(() {
                       _passwordVisible = !_passwordVisible;
@@ -201,12 +220,11 @@ class _LoginPageState extends State<LoginPage> {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your password';
                 }
+
                 return null;
               },
             ),
 
-           
-            
             const SizedBox(height: 16),
 
             SizedBox(
@@ -239,9 +257,12 @@ class _LoginPageState extends State<LoginPage> {
             ),
 
             const SizedBox(height: 24),
+
             const Row(
               children: [
-                Expanded(child: Divider(color: Color(0xFFE7EBF1))),
+                Expanded(
+                  child: Divider(color: Color(0xFFE7EBF1)),
+                ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14),
                   child: Text(
@@ -254,9 +275,12 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                 ),
-                Expanded(child: Divider(color: Color(0xFFE7EBF1))),
+                Expanded(
+                  child: Divider(color: Color(0xFFE7EBF1)),
+                ),
               ],
             ),
+
             const SizedBox(height: 18),
 
             SizedBox(
@@ -288,13 +312,17 @@ class _LoginPageState extends State<LoginPage> {
             ),
 
             const SizedBox(height: 26),
+
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const Text(
                   'New here? ',
-                  style: TextStyle(color: _muted, fontSize: 14),
+                  style: TextStyle(
+                    color: _muted,
+                    fontSize: 14,
+                  ),
                 ),
                 TextButton(
                   onPressed: _openSignUp,
@@ -306,21 +334,28 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   child: const Text(
                     'Create an account',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ]
+              ],
             ),
+
             const SizedBox(height: 18),
             const Divider(color: Color(0xFFE7EBF1)),
             const SizedBox(height: 14),
+
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 const Text(
                   'Have a business? ',
-                  style: TextStyle(color: _muted, fontSize: 13),
+                  style: TextStyle(
+                    color: _muted,
+                    fontSize: 13,
+                  ),
                 ),
                 InkWell(
                   onTap: _openMerchantRegistration,
@@ -352,7 +387,10 @@ class _LoginPageState extends State<LoginPage> {
         height: 56,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF4D84E5), Color(0xFF2857A4)],
+            colors: [
+              Color(0xFF4D84E5),
+              Color(0xFF2857A4),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -385,7 +423,11 @@ class _LoginPageState extends State<LoginPage> {
         color: Color(0xFFAAB3C1),
         fontSize: 14,
       ),
-      prefixIcon: Icon(prefixIcon, color: _muted, size: 20),
+      prefixIcon: Icon(
+        prefixIcon,
+        color: _muted,
+        size: 20,
+      ),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: const Color(0xFFF8FAFD),
@@ -395,23 +437,35 @@ class _LoginPageState extends State<LoginPage> {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFE4E9F0)),
+        borderSide: const BorderSide(
+          color: Color(0xFFE4E9F0),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFE4E9F0)),
+        borderSide: const BorderSide(
+          color: Color(0xFFE4E9F0),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: _blue, width: 1.5),
+        borderSide: const BorderSide(
+          color: _blue,
+          width: 1.5,
+        ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFD94B55)),
+        borderSide: const BorderSide(
+          color: Color(0xFFD94B55),
+        ),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFD94B55), width: 1.5),
+        borderSide: const BorderSide(
+          color: Color(0xFFD94B55),
+          width: 1.5,
+        ),
       ),
     );
   }
