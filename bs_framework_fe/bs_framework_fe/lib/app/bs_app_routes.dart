@@ -66,13 +66,13 @@ class BsAppRoutes {
             return const CustomerLoginRoute();
           },
         ),
-        GoRoute(
+       /* GoRoute(
         path: '/merchants/register',
         name: 'merchantsRegister',
         builder: (context, state) {
         return const MerchantsRegistrationRoute();
         },
-        ),
+        ),*/
 
         // ============================================================
         // MERCHANTS REGISTRATION
@@ -136,11 +136,7 @@ class BsAppRoutes {
                 return const SampleHomePage();
               },
             ),
-
-            // --------------------------------------------------------
-            // SAMPLE MASTER LIST
-            // --------------------------------------------------------
-
+            /*
             GoRoute(
               name: BsRouteNames.sampleMasterList,
               path: '/sample/master-list',
@@ -192,15 +188,8 @@ class BsAppRoutes {
             GoRoute(
               name: BsRouteNames.sampleMaterialWidgets,
               path: '/sample/material-widgets',
-              builder: (context, state) {
-                return const MaterialWidgetsGalleryPage();
-              },
-            ),
-
-            // --------------------------------------------------------
-            // SETTINGS PROFILE
-            // --------------------------------------------------------
-
+              builder: (context, state) => const MaterialWidgetsGalleryPage(),
+            ),   */   
             GoRoute(
               name: BsRouteNames.settingsProfile,
               path: '/settings/profile',

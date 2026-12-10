@@ -1,17 +1,3 @@
-
-/*
-===============================================================================
-BizSoft Frontend Framework
-===============================================================================
-
-File Name    : merchant_repo.dart
-Purpose      : Merchant CRUD repository.
-Company      : BizSoft Systems
-Created By   : BizSoft Frontend Framework Team
-
-===============================================================================
-*/
-
 import '../../domain/model/merchant.dart';
 import '../dto/merchant_registration_request_dto.dart';
 import '../mapper/merchant_mapper.dart';
@@ -22,8 +8,23 @@ class MerchantRepository {
 
   final MerchantApiService _apiService;
 
-  // CREATE: Register Merchant
-  Future<Merchant> registerMerchant({
+  Future<List<Merchant>> getMerchants({
+    int? gatewayId,
+    String? status,
+    String? search,
+  }) async {
+    // The current MerchantApiService.fetchMerchants() has no filter parameters.
+    // Add them to that service if you need filtering.
+    final dtos = await _apiService.fetchMerchants();
+    return dtos.map(MerchantMapper.fromDto).toList();
+  }
+
+  Future<Merchant> getMerchantById(int id) async {
+    final dto = await _apiService.fetchMerchantById(id);
+    return MerchantMapper.fromDto(dto);
+  }
+
+  Future<Merchant> createMerchant({
     required int gatewayId,
     required String shopName,
     required String ownerName,
@@ -46,55 +47,22 @@ class MerchantRepository {
       password: password,
     );
 
-    final dto = await _apiService.registerMerchant(request);
-
+    final dto = await _apiService.createMerchant(request);
     return MerchantMapper.fromDto(dto);
   }
 
-  // READ: Get All Merchants
-  Future<List<Merchant>> getMerchants() async {
-    final dtos = await _apiService.getMerchants();
-
-    return dtos
-        .map((dto) => MerchantMapper.fromDto(dto))
-        .toList();
-  }
-
-  // READ: Get Merchant By ID
-  Future<Merchant> getMerchantById(int id) async {
-    final dto = await _apiService.getMerchantById(id);
-
-    return MerchantMapper.fromDto(dto);
-  }
-
-  // UPDATE: Full Merchant Update (PUT)
   Future<Merchant> updateMerchant({
     required int id,
     required Map<String, dynamic> data,
   }) async {
     final dto = await _apiService.updateMerchant(
-      id: id,
+      merchantId: id,
       data: data,
     );
-
     return MerchantMapper.fromDto(dto);
   }
 
-  // UPDATE: Partial Merchant Update (PATCH)
-  Future<Merchant> patchMerchant({
-    required int id,
-    required Map<String, dynamic> data,
-  }) async {
-    final dto = await _apiService.patchMerchant(
-      id: id,
-      data: data,
-    );
-
-    return MerchantMapper.fromDto(dto);
-  }
-
-  // DELETE: Delete Merchant
-  Future<void> deleteMerchant(int id) async {
-    await _apiService.deleteMerchant(id);
+  Future<void> deleteMerchant(int id) {
+    return _apiService.deleteMerchant(id);
   }
 }

@@ -1,25 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/dto/merchant_registration_request_dto.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
+
 class MerchantRegistrationPage extends StatefulWidget {
   const MerchantRegistrationPage({
     super.key,
+    required this.apiService,
     this.gatewayId = 1,
-    this.onRegister,
   });
 
+  final MerchantApiService apiService;
   final int gatewayId;
-
-  final Future<void> Function({
-    required int gatewayId,
-    required String shopName,
-    required String ownerName,
-    required String businessName,
-    required String email,
-    required String address,
-    required String phone,
-    required String companyRegistrationNo,
-    required String password,
-  })? onRegister;
 
   @override
   State<MerchantRegistrationPage> createState() =>
@@ -70,22 +62,13 @@ class _MerchantRegistrationPageState
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
-
-    final register = widget.onRegister;
-    if (register == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration API connection is not set up yet.'),
-        ),
-      );
-      return;
-    }
 
     setState(() => _isSubmitting = true);
 
     try {
-      await register(
+      final request = MerchantRegistrationRequestDto(
         gatewayId: widget.gatewayId,
         shopName: _shopNameController.text.trim(),
         ownerName: _ownerNameController.text.trim(),
@@ -96,6 +79,8 @@ class _MerchantRegistrationPageState
         companyRegistrationNo: _registrationNumberController.text.trim(),
         password: _passwordController.text,
       );
+
+      await widget.apiService.createMerchant(request);
 
       if (!mounted) return;
 
@@ -180,6 +165,7 @@ class _MerchantRegistrationPageState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _buildBrandMark(),
             const SizedBox(height: 18),
             const Text(
               'Merchant Registration',
@@ -204,6 +190,7 @@ class _MerchantRegistrationPageState
               controller: _shopNameController,
               hint: 'Enter shop name',
               prefixIcon: Icons.storefront_outlined,
+              textInputAction: TextInputAction.next,
               validator: (value) => _required(value, 'Shop name'),
             ),
 
@@ -212,6 +199,8 @@ class _MerchantRegistrationPageState
               controller: _ownerNameController,
               hint: 'Enter owner name',
               prefixIcon: Icons.person_outline_rounded,
+              keyboardType: TextInputType.name,
+              textInputAction: TextInputAction.next,
               validator: (value) => _required(value, 'Owner name'),
             ),
 
@@ -220,6 +209,7 @@ class _MerchantRegistrationPageState
               controller: _businessNameController,
               hint: 'Enter business name',
               prefixIcon: Icons.business_outlined,
+              textInputAction: TextInputAction.next,
               validator: (value) => _required(value, 'Business name'),
             ),
 
@@ -228,6 +218,7 @@ class _MerchantRegistrationPageState
               controller: _registrationNumberController,
               hint: 'Enter registration number',
               prefixIcon: Icons.badge_outlined,
+              textInputAction: TextInputAction.next,
               validator: (value) =>
                   _required(value, 'Company registration number'),
             ),
@@ -238,9 +229,11 @@ class _MerchantRegistrationPageState
               hint: 'you@example.com',
               prefixIcon: Icons.mail_outline_rounded,
               keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
               validator: (value) {
                 final error = _required(value, 'Email');
                 if (error != null) return error;
+
                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                     .hasMatch(value!.trim())) {
                   return 'Enter a valid email address';
@@ -255,6 +248,7 @@ class _MerchantRegistrationPageState
               hint: 'Enter business address',
               prefixIcon: Icons.location_on_outlined,
               keyboardType: TextInputType.streetAddress,
+              textInputAction: TextInputAction.next,
               validator: (value) => _required(value, 'Address'),
             ),
 
@@ -264,6 +258,7 @@ class _MerchantRegistrationPageState
               hint: 'Enter phone number',
               prefixIcon: Icons.phone_outlined,
               keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
               validator: (value) => _required(value, 'Phone number'),
             ),
 
@@ -273,6 +268,7 @@ class _MerchantRegistrationPageState
               hint: 'At least 8 characters',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: !_passwordVisible,
+              textInputAction: TextInputAction.next,
               suffixIcon: _visibilityButton(
                 visible: _passwordVisible,
                 onPressed: () {
@@ -295,6 +291,8 @@ class _MerchantRegistrationPageState
               hint: 'Re-enter your password',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: !_confirmPasswordVisible,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
               suffixIcon: _visibilityButton(
                 visible: _confirmPasswordVisible,
                 onPressed: () {
@@ -398,15 +396,19 @@ class _MerchantRegistrationPageState
     required String hint,
     required IconData prefixIcon,
     TextInputType? keyboardType,
+    TextInputAction? textInputAction,
     bool obscureText = false,
     Widget? suffixIcon,
     String? Function(String?)? validator,
+    void Function(String)? onFieldSubmitted,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      textInputAction: textInputAction,
       obscureText: obscureText,
       validator: validator,
+      onFieldSubmitted: onFieldSubmitted,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(

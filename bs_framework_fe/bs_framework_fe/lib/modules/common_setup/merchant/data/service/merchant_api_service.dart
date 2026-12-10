@@ -1,89 +1,148 @@
+import 'dart:convert';
 
-/*
-===============================================================================
-BizSoft Frontend Framework
-===============================================================================
-
-File Name    : merchant_api_service.dart
-Purpose      : Merchant CRUD API calls.
-Company      : BizSoft Systems
-Created By   : BizSoft Frontend Framework Team
-
-===============================================================================
-*/
-
-import '../../../../../core/api/bs_api_client.dart';
-import '../../../../../core/api/bs_crud_api_service.dart';
+import 'package:http/http.dart' as http;
 
 import '../dto/merchant_dto.dart';
 import '../dto/merchant_registration_request_dto.dart';
 
 class MerchantApiService {
-  MerchantApiService(BsApiClient client)
-      : _crud = BsCrudApiService(
-          client: client,
-          basePath: '/api/merchants/',
-        );
+  MerchantApiService({required this.baseUrl});
 
-  final BsCrudApiService _crud;
+  /// Example:
+  /// Android emulator: http://10.0.2.2:8000
+  /// iOS simulator / same computer: http://127.0.0.1:8000
+  final String baseUrl;
 
-  // CREATE
-  Future<MerchantDto> createMerchant(
-    MerchantRegistrationRequestDto request,
-  ) async {
-    final response = await _crud.create(request.toJson());
-    return MerchantDto.fromJson(response);
+  static const String _endpoint = '/api/merchants/';
+
+  Uri _merchantUrl([String path = '']) {
+    final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+    return Uri.parse('$normalizedBaseUrl$_endpoint$path');
   }
 
-  // Keep existing registration method working
-  Future<MerchantDto> registerMerchant(
-    MerchantRegistrationRequestDto request,
-  ) {
-    return createMerchant(request);
-  }
+  Map<String, String> get _headers => const {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
 
-  // READ ALL
-  Future<List<MerchantDto>> getMerchants() async {
-    final response = await _crud.list();
-    final results = response['results'];
-
-    if (results is! List) {
-      throw Exception('Invalid merchant list response.');
+  List<dynamic> _listFromResponse(dynamic decoded) {
+    if (decoded is List) return decoded;
+    if (decoded is Map && decoded['results'] is List) {
+      return decoded['results'] as List<dynamic>;
+    }
+    if (decoded is Map && decoded['data'] is List) {
+      return decoded['data'] as List<dynamic>;
     }
 
-    return results.map((item) {
-      return MerchantDto.fromJson(
-        Map<String, dynamic>.from(item as Map),
-      );
-    }).toList();
+    throw const FormatException('Unexpected merchant list response.');
   }
 
-  // READ ONE
-  Future<MerchantDto> getMerchantById(int id) async {
-    final response = await _crud.getById(id);
-    return MerchantDto.fromJson(response);
+  MerchantDto _merchantFromResponse(http.Response response) {
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) {
+      throw const FormatException('Unexpected merchant response.');
+    }
+    return MerchantDto.fromJson(Map<String, dynamic>.from(decoded));
   }
 
-  // UPDATE FULL RECORD (PUT)
+  // GET /api/merchants/
+  Future<List<MerchantDto>> fetchMerchants() async {
+    final response = await http.get(
+      _merchantUrl(),
+      headers: _headers,
+    );
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      return _listFromResponse(decoded)
+          .map(
+            (item) => MerchantDto.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
+          .toList();
+    }
+
+    throw Exception(
+      'Failed to load merchants: '
+      '${response.statusCode} ${response.body}',
+    );
+  }
+
+  // GET /api/merchants/{id}/
+  Future<MerchantDto> fetchMerchantById(int merchantId) async {
+    final response = await http.get(
+      _merchantUrl('$merchantId/'),
+      headers: _headers,
+    );
+
+    if (response.statusCode == 200) {
+      return _merchantFromResponse(response);
+    }
+
+    throw Exception(
+      'Failed to load merchant: '
+      '${response.statusCode} ${response.body}',
+    );
+  }
+
+  // POST /api/merchants/
+  Future<MerchantDto> createMerchant(
+    MerchantRegistrationRequestDto merchant,
+  ) async {
+    final response = await http.post(
+      _merchantUrl(),
+      headers: _headers,
+      body: jsonEncode(merchant.toJson()),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return _merchantFromResponse(response);
+    }
+
+    throw Exception(
+      'Failed to create merchant: '
+      '${response.statusCode} ${response.body}',
+    );
+  }
+
+  // PATCH /api/merchants/{id}/
   Future<MerchantDto> updateMerchant({
-    required int id,
+    required int merchantId,
     required Map<String, dynamic> data,
   }) async {
-    final response = await _crud.update(id, data);
-    return MerchantDto.fromJson(response);
+    final response = await http.patch(
+      _merchantUrl('$merchantId/'),
+      headers: _headers,
+      body: jsonEncode(data),
+    );
+
+    if (response.statusCode == 200) {
+      return _merchantFromResponse(response);
+    }
+
+    throw Exception(
+      'Failed to update merchant: '
+      '${response.statusCode} ${response.body}',
+    );
   }
 
-  // UPDATE PARTIAL RECORD (PATCH)
-  Future<MerchantDto> patchMerchant({
-    required int id,
-    required Map<String, dynamic> data,
-  }) async {
-    final response = await _crud.patch(id, data);
-    return MerchantDto.fromJson(response);
-  }
+  // DELETE /api/merchants/{id}/
+  Future<void> deleteMerchant(int merchantId) async {
+    final response = await http.delete(
+      _merchantUrl('$merchantId/'),
+      headers: _headers,
+    );
 
-  // DELETE
-  Future<void> deleteMerchant(int id) async {
-    await _crud.delete(id);
+    if (response.statusCode == 200 ||
+        response.statusCode == 202 ||
+        response.statusCode == 204) {
+      return;
+    }
+
+    throw Exception(
+      'Failed to delete merchant: '
+      '${response.statusCode} ${response.body}',
+    );
   }
 }

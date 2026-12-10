@@ -1,4 +1,5 @@
-
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
 import 'package:flutter/material.dart';
 
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
@@ -35,19 +36,18 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
-  // Open Merchant Registration
-  void _openMerchantRegistration() {
-    if (widget.onMerchantRegistration != null) {
-      widget.onMerchantRegistration!.call();
-      return;
-    }
-
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const MerchantsRegistrationRoute(),
+void _openMerchantRegistration() {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MerchantRegistrationPage(
+        gatewayId: 1,
+        apiService: MerchantApiService(
+          baseUrl: 'http://127.0.0.1:8000',
+        ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   void dispose() {

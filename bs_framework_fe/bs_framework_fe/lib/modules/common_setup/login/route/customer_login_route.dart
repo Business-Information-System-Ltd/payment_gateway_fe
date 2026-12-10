@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -407,7 +406,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
                 constraints: const BoxConstraints(
                   maxWidth: 700,
                 ),
-                child: Column(
+                /*child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
 
@@ -536,7 +535,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
                       ),
                     ),
                   ],
-                ),
+                ),*/
               ),
             ),
           );
