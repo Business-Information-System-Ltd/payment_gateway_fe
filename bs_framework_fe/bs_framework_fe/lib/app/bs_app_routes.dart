@@ -45,32 +45,32 @@ class BsAppRoutes {
         GoRoute(
           path: '/login',
           name: BsRouteNames.customerLogin,
-          builder: (context, state) =>
-              const CustomerLoginRoute(),
+          builder: (context, state) => const CustomerLoginRoute(),
         ),
         ShellRoute(
           builder: (context, state, child) => BsAppShell(child: child),
           routes: [
             
-            GoRoute(
-            name: BsRouteNames.customerDashboard,
-            path: '/customer/dashboard',
-            builder: (context, state) =>
-                const CustomerLoginSuccessPage(),
-          ),
 
             GoRoute(
-            path: '/customer/profile',
-            builder: (context, state) {
-            return const SettingsProfilePage();
+              name: BsRouteNames.customerDashboard,
+              path: '/customer/dashboard',
+              builder: (context, state) => const CustomerLoginSuccessPage(),
+            ),
+
+            GoRoute(
+              path: '/customer/profile',
+              builder: (context, state) {
+                return const SettingsProfilePage();
               },
-             ),
-         
+            ),
+
             GoRoute(
               name: BsRouteNames.home,
               path: '/',
               builder: (context, state) => const SampleHomePage(),
             ),
+
             /*
             GoRoute(
               name: BsRouteNames.sampleMasterList,
@@ -96,7 +96,7 @@ class BsAppRoutes {
               name: BsRouteNames.sampleMaterialWidgets,
               path: '/sample/material-widgets',
               builder: (context, state) => const MaterialWidgetsGalleryPage(),
-            ),   */   
+            ),   */
             GoRoute(
               name: BsRouteNames.settingsProfile,
               path: '/settings/profile',
@@ -107,7 +107,6 @@ class BsAppRoutes {
               path: '/settings/system',
               builder: (context, state) => const SettingsSystemPage(),
             ),
-
           ],
         ),
       ],
@@ -117,4 +116,3 @@ class BsAppRoutes {
     );
   }
 }
-

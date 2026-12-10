@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/dto/merchant_registration_request_dto.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_login_page.dart';
 
 class MerchantRegistrationPage extends StatefulWidget {
   const MerchantRegistrationPage({
@@ -18,8 +19,7 @@ class MerchantRegistrationPage extends StatefulWidget {
       _MerchantRegistrationPageState();
 }
 
-class _MerchantRegistrationPageState
-    extends State<MerchantRegistrationPage> {
+class _MerchantRegistrationPageState extends State<MerchantRegistrationPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _shopNameController = TextEditingController();
@@ -101,6 +101,16 @@ class _MerchantRegistrationPageState
       }
     }
   }
+
+  void _openMerchantLogin() {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MerchantLoginPage(
+        apiService: widget.apiService,
+      ),
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -340,6 +350,18 @@ class _MerchantRegistrationPageState
                           fontWeight: FontWeight.w700,
                         ),
                       ),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: _openMerchantLogin,
+              child: const Text(
+                'Already registered? Sign in',
+                style: TextStyle(
+                  color: _blue,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
