@@ -27,9 +27,11 @@ class MerchantApiService {
 
   List<dynamic> _listFromResponse(dynamic decoded) {
     if (decoded is List) return decoded;
+
     if (decoded is Map && decoded['results'] is List) {
       return decoded['results'] as List<dynamic>;
     }
+
     if (decoded is Map && decoded['data'] is List) {
       return decoded['data'] as List<dynamic>;
     }
@@ -39,10 +41,44 @@ class MerchantApiService {
 
   MerchantDto _merchantFromResponse(http.Response response) {
     final decoded = jsonDecode(response.body);
+
     if (decoded is! Map) {
       throw const FormatException('Unexpected merchant response.');
     }
+
     return MerchantDto.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  /// POST /api/merchants/login/
+  ///
+  /// Django should verify the password and return a JSON object on success.
+  /// For example: {"merchant": {...}, "token": "..."}
+  Future<Map<String, dynamic>> loginMerchant({
+    required String email,
+    required String password,
+  }) async {
+    final response = await http.post(
+      _merchantUrl('login/'),
+      headers: _headers,
+      body: jsonEncode({
+        'email': email,
+        'password': password,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+
+      throw const FormatException('Unexpected merchant login response.');
+    }
+
+    throw Exception(
+      'Merchant login failed: ${response.statusCode} ${response.body}',
+    );
   }
 
   // GET /api/merchants/
@@ -54,6 +90,7 @@ class MerchantApiService {
 
     if (response.statusCode == 200) {
       final decoded = jsonDecode(response.body);
+
       return _listFromResponse(decoded)
           .map(
             (item) => MerchantDto.fromJson(

@@ -62,9 +62,7 @@ class BsAppRoutes {
         GoRoute(
           path: '/login',
           name: BsRouteNames.customerLogin,
-          builder: (context, state) {
-            return const CustomerLoginRoute();
-          },
+          builder: (context, state) => const CustomerLoginRoute(),
         ),
        /* GoRoute(
         path: '/merchants/register',
@@ -99,24 +97,13 @@ class BsAppRoutes {
           },
 
           routes: [
-            // --------------------------------------------------------
-            // CUSTOMER DASHBOARD
-            // --------------------------------------------------------
+            
 
-            // TODO:
-            // Add the correct import for CustomerLoginSuccessPage.
-            //
-            // GoRoute(
-            //   name: BsRouteNames.customerDashboard,
-            //   path: '/customer/dashboard',
-            //   builder: (context, state) {
-            //     return const CustomerLoginSuccessPage();
-            //   },
-            // ),
-
-            // --------------------------------------------------------
-            // CUSTOMER PROFILE
-            // --------------------------------------------------------
+            GoRoute(
+              name: BsRouteNames.customerDashboard,
+              path: '/customer/dashboard',
+              builder: (context, state) => const CustomerLoginSuccessPage(),
+            ),
 
             GoRoute(
               path: '/customer/profile',
@@ -125,10 +112,6 @@ class BsAppRoutes {
               },
             ),
 
-            // --------------------------------------------------------
-            // DEFAULT DASHBOARD
-            // --------------------------------------------------------
-
             GoRoute(
               name: BsRouteNames.home,
               path: '/',
@@ -136,6 +119,7 @@ class BsAppRoutes {
                 return const SampleHomePage();
               },
             ),
+
             /*
             GoRoute(
               name: BsRouteNames.sampleMasterList,
@@ -189,7 +173,7 @@ class BsAppRoutes {
               name: BsRouteNames.sampleMaterialWidgets,
               path: '/sample/material-widgets',
               builder: (context, state) => const MaterialWidgetsGalleryPage(),
-            ),   */   
+            ),   */
             GoRoute(
               name: BsRouteNames.settingsProfile,
               path: '/settings/profile',

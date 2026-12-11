@@ -534,6 +534,7 @@
 //   }
 // }
 
+
 import 'package:flutter/material.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -544,7 +545,7 @@ class SignUpPage extends StatefulWidget {
     this.onLogin,
   });
 
-  // Async callback: Wait until the signup API request completes.
+  // Async callback: Wait until signup API completes.
   final Future<void> Function({
     required String name,
     required String email,
@@ -572,8 +573,6 @@ class _SignUpPageState extends State<SignUpPage> {
 
   bool _passwordVisible = false;
   bool _confirmPasswordVisible = false;
-
-  // Signup loading state
   bool _isSubmitting = false;
 
   static const Color _navy = Color(0xFF142B52);
@@ -599,6 +598,7 @@ class _SignUpPageState extends State<SignUpPage> {
     if (value == null || value.trim().isEmpty) {
       return '$fieldName is required';
     }
+
     return null;
   }
 
@@ -607,22 +607,24 @@ class _SignUpPageState extends State<SignUpPage> {
   // ============================================================
 
   Future<void> _submit() async {
-    // Prevent multiple submissions.
     if (_isSubmitting) return;
 
-    // Validate form.
     if (!_formKey.currentState!.validate()) return;
 
-    // Check callback.
-    if (widget.onSignUp == null) return;
+    if (widget.onSignUp == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Signup callback is not configured.'),
+        ),
+      );
+      return;
+    }
 
-    // Show loading immediately.
     setState(() {
       _isSubmitting = true;
     });
 
     try {
-      // Wait until signup API completes.
       await widget.onSignUp!(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
@@ -630,8 +632,25 @@ class _SignUpPageState extends State<SignUpPage> {
         address: _addressController.text.trim(),
         password: _passwordController.text,
       );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account created successfully.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Signup failed: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     } finally {
-      // Hide loading if this page is still active.
       if (mounted) {
         setState(() {
           _isSubmitting = false;
@@ -652,6 +671,7 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
+    // Signup was opened from LoginPage using Navigator.push.
     Navigator.of(context).pop();
   }
 
@@ -677,7 +697,6 @@ class _SignUpPageState extends State<SignUpPage> {
         child: SafeArea(
           child: Stack(
             children: [
-              // Background decoration
               const Positioned(
                 top: -90,
                 right: -60,
@@ -690,7 +709,6 @@ class _SignUpPageState extends State<SignUpPage> {
                 child: _DecorativeCircle(size: 290),
               ),
 
-              // Signup form
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(22),
@@ -700,72 +718,6 @@ class _SignUpPageState extends State<SignUpPage> {
                   ),
                 ),
               ),
-
-              // ==================================================
-              // LOADING OVERLAY
-              // ==================================================
-
-              if (_isSubmitting)
-                Positioned.fill(
-                  child: AbsorbPointer(
-                    absorbing: true,
-                    child: Container(
-                      color: Colors.black45,
-                      child: Center(
-                        child: Card(
-                          elevation: 8,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 35,
-                              vertical: 30,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(
-                                  width: 45,
-                                  height: 45,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 4,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(
-                                      _blue,
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(height: 20),
-
-                                const Text(
-                                  'Creating your account...',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: _navy,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 8),
-
-                                const Text(
-                                  'Please wait...',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
@@ -934,9 +886,7 @@ class _SignUpPageState extends State<SignUpPage> {
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: !_confirmPasswordVisible,
               textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) {
-                _submit();
-              },
+              onFieldSubmitted: (_) => _submit(),
               suffixIcon: IconButton(
                 tooltip: _confirmPasswordVisible
                     ? 'Hide password'
@@ -976,7 +926,7 @@ class _SignUpPageState extends State<SignUpPage> {
             const SizedBox(height: 22),
 
             // ==================================================
-            // CREATE ACCOUNT BUTTON
+            // CREATE ACCOUNT BUTTON WITH LOADING SPINNER
             // ==================================================
 
             SizedBox(
@@ -985,7 +935,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 onPressed: _isSubmitting ? null : _submit,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _blue,
-                  disabledBackgroundColor: _blue.withOpacity(0.7),
+                  disabledBackgroundColor: _blue,
                   foregroundColor: Colors.white,
                   disabledForegroundColor: Colors.white,
                   elevation: 0,
@@ -993,35 +943,40 @@ class _SignUpPageState extends State<SignUpPage> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        width: 23,
-                        height: 23,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(
-                            Colors.white,
-                          ),
-                        ),
-                      )
-                    : const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Create account',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          key: ValueKey('signup_loading'),
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(
+                              Colors.white,
                             ),
                           ),
-                          SizedBox(width: 9),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 19,
-                          ),
-                        ],
-                      ),
+                        )
+                      : const Row(
+                          key: ValueKey('signup_button'),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Create account',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 9),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 19,
+                            ),
+                          ],
+                        ),
+                ),
               ),
             ),
 
@@ -1031,7 +986,9 @@ class _SignUpPageState extends State<SignUpPage> {
             const Row(
               children: [
                 Expanded(
-                  child: Divider(color: Color(0xFFE7EBF1)),
+                  child: Divider(
+                    color: Color(0xFFE7EBF1),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14),
@@ -1046,7 +1003,9 @@ class _SignUpPageState extends State<SignUpPage> {
                   ),
                 ),
                 Expanded(
-                  child: Divider(color: Color(0xFFE7EBF1)),
+                  child: Divider(
+                    color: Color(0xFFE7EBF1),
+                  ),
                 ),
               ],
             ),
@@ -1057,9 +1016,8 @@ class _SignUpPageState extends State<SignUpPage> {
             SizedBox(
               height: 50,
               child: OutlinedButton(
-                onPressed: _isSubmitting
-                    ? null
-                    : widget.onGoogleSignUp,
+                onPressed:
+                    _isSubmitting ? null : widget.onGoogleSignUp,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _navy,
                   side: const BorderSide(
@@ -1100,11 +1058,9 @@ class _SignUpPageState extends State<SignUpPage> {
                     fontSize: 13,
                   ),
                 ),
-
                 TextButton(
-                  onPressed: _isSubmitting
-                      ? null
-                      : _openLoginPage,
+                  onPressed:
+                      _isSubmitting ? null : _openLoginPage,
                   style: TextButton.styleFrom(
                     foregroundColor: _blue,
                     padding: EdgeInsets.zero,
@@ -1128,51 +1084,12 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   // ============================================================
-  // BRAND MARK
-  // ============================================================
-
-  Widget _buildBrandMark() {
-    return Center(
-      child: Container(
-        width: 54,
-        height: 54,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFF4D84E5),
-              Color(0xFF2857A4),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(17),
-          boxShadow: [
-            BoxShadow(
-              color: _blue.withOpacity(0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 7),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.person_add_alt_1_rounded,
-          color: Colors.white,
-          size: 27,
-        ),
-      ),
-    );
-  }
-
-  // ============================================================
-  // FORM LABEL
+  // FIELD LABEL
   // ============================================================
 
   Widget _buildLabel(String label) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: 14,
-        bottom: 7,
-      ),
+      padding: const EdgeInsets.only(top: 14, bottom: 7),
       child: Text(
         label,
         style: const TextStyle(
@@ -1201,12 +1118,12 @@ class _SignUpPageState extends State<SignUpPage> {
   }) {
     return TextFormField(
       controller: controller,
+      enabled: !_isSubmitting,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       obscureText: obscureText,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
-      enabled: !_isSubmitting,
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(
