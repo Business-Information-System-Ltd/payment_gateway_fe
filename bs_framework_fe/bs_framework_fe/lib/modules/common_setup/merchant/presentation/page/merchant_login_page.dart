@@ -1,3 +1,4 @@
+
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/controller/merchant_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,10 +16,12 @@ class MerchantLoginPage extends ConsumerStatefulWidget {
   final MerchantApiService apiService;
 
   @override
-  ConsumerState<MerchantLoginPage> createState() => _MerchantLoginPageState();
+  ConsumerState<MerchantLoginPage> createState() =>
+      _MerchantLoginPageState();
 }
 
-class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
+class _MerchantLoginPageState
+    extends ConsumerState<MerchantLoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -38,9 +41,13 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
   }
 
   Future<void> _submitLogin() async {
-    if (_isSubmitting || !_formKey.currentState!.validate()) return;
+    if (_isSubmitting) return;
 
-    setState(() => _isSubmitting = true);
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
 
     try {
       final response = await widget.apiService.loginMerchant(
@@ -49,17 +56,25 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
       );
 
       final merchant = response['merchant'];
+
       if (merchant is! Map) {
         throw const FormatException(
           'The login response does not contain merchant data.',
         );
       }
 
+      final token = response['token']?.toString();
+
+      if (token == null || token.trim().isEmpty) {
+        throw const FormatException(
+          'Authentication token is missing.',
+        );
+      }
+
       ref.read(merchantProfileProvider.notifier).state =
           Map<String, dynamic>.from(merchant);
 
-      ref.read(merchantTokenProvider.notifier).state =
-          response['token']?.toString();
+      ref.read(merchantTokenProvider.notifier).state = token;
 
       if (!mounted) return;
 
@@ -68,11 +83,18 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login failed: $error')),
+        SnackBar(
+          content: Text('Login failed: $error'),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+        ),
       );
     } finally {
       if (mounted) {
-        setState(() => _isSubmitting = false);
+        setState(() {
+          _isSubmitting = false;
+        });
       }
     }
   }
@@ -109,7 +131,9 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 430),
+                    constraints: const BoxConstraints(
+                      maxWidth: 430,
+                    ),
                     child: _buildLoginCard(),
                   ),
                 ),
@@ -141,7 +165,9 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildBrandMark(),
+
             const SizedBox(height: 22),
+
             const Text(
               'Merchant Sign In',
               textAlign: TextAlign.center,
@@ -152,7 +178,9 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
                 letterSpacing: -0.5,
               ),
             ),
+
             const SizedBox(height: 8),
+
             const Text(
               'Sign in to manage your business account',
               textAlign: TextAlign.center,
@@ -162,12 +190,16 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
                 height: 1.4,
               ),
             ),
+
             const SizedBox(height: 30),
 
             const _FieldLabel('Email address'),
+
             const SizedBox(height: 8),
+
             TextFormField(
               controller: _emailController,
+              enabled: !_isSubmitting,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.email],
@@ -177,20 +209,29 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
               ),
               validator: (value) {
                 final email = value?.trim() ?? '';
-                if (email.isEmpty) return 'Please enter your email';
+
+                if (email.isEmpty) {
+                  return 'Please enter your email';
+                }
+
                 if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                     .hasMatch(email)) {
                   return 'Enter a valid email address';
                 }
+
                 return null;
               },
             ),
+
             const SizedBox(height: 20),
 
             const _FieldLabel('Password'),
+
             const SizedBox(height: 8),
+
             TextFormField(
               controller: _passwordController,
+              enabled: !_isSubmitting,
               obscureText: !_passwordVisible,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.password],
@@ -199,10 +240,16 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
                 hint: 'Enter your password',
                 prefixIcon: Icons.lock_outline_rounded,
                 suffixIcon: IconButton(
-                  tooltip: _passwordVisible ? 'Hide password' : 'Show password',
-                  onPressed: () {
-                    setState(() => _passwordVisible = !_passwordVisible);
-                  },
+                  tooltip: _passwordVisible
+                      ? 'Hide password'
+                      : 'Show password',
+                  onPressed: _isSubmitting
+                      ? null
+                      : () {
+                          setState(() {
+                            _passwordVisible = !_passwordVisible;
+                          });
+                        },
                   icon: Icon(
                     _passwordVisible
                         ? Icons.visibility_off_rounded
@@ -216,49 +263,80 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your password';
                 }
+
                 return null;
               },
             ),
+
             const SizedBox(height: 26),
 
-            SizedBox(
-              height: 54,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitLogin,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _blue,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Sign in',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          SizedBox(width: 9),
-                          Icon(Icons.arrow_forward_rounded, size: 19),
-                        ],
-                      ),
-              ),
-            ),
+            _buildLoginButton(),
+
           ],
+        ),
+      ),
+    );
+  }
+
+  // LOGIN BUTTON WITH LOADING INDICATOR
+  Widget _buildLoginButton() {
+    return SizedBox(
+      height: 54,
+      child: ElevatedButton(
+        onPressed: _isSubmitting ? null : _submitLogin,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _blue,
+          disabledBackgroundColor: _blue.withOpacity(0.75),
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: _isSubmitting
+              ? const Row(
+                  key: ValueKey('loading'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 21,
+                      height: 21,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Text(
+                      'Please wait...',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                )
+              : const Row(
+                  key: ValueKey('login'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Sign in',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(width: 9),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 19,
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -271,7 +349,10 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
         height: 56,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF4D84E5), Color(0xFF2857A4)],
+            colors: [
+              Color(0xFF4D84E5),
+              Color(0xFF2857A4),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -304,7 +385,11 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
         color: Color(0xFFAAB3C1),
         fontSize: 14,
       ),
-      prefixIcon: Icon(prefixIcon, color: _muted, size: 20),
+      prefixIcon: Icon(
+        prefixIcon,
+        color: _muted,
+        size: 20,
+      ),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: const Color(0xFFF8FAFD),
@@ -314,23 +399,35 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFE4E9F0)),
+        borderSide: const BorderSide(
+          color: Color(0xFFE4E9F0),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFE4E9F0)),
+        borderSide: const BorderSide(
+          color: Color(0xFFE4E9F0),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: _blue, width: 1.5),
+        borderSide: const BorderSide(
+          color: _blue,
+          width: 1.5,
+        ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFD94B55)),
+        borderSide: const BorderSide(
+          color: Color(0xFFD94B55),
+        ),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: Color(0xFFD94B55), width: 1.5),
+        borderSide: const BorderSide(
+          color: Color(0xFFD94B55),
+          width: 1.5,
+        ),
       ),
     );
   }
@@ -355,7 +452,9 @@ class _FieldLabel extends StatelessWidget {
 }
 
 class _DecorativeCircle extends StatelessWidget {
-  const _DecorativeCircle({required this.size});
+  const _DecorativeCircle({
+    required this.size,
+  });
 
   final double size;
 

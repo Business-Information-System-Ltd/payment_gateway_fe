@@ -18,9 +18,7 @@ class SettingsProfilePage extends ConsumerWidget {
       ),
 
       body: customerAsync.when(
-        // ========================================================
-        // LOADING
-        // ========================================================
+     
 
         loading: () {
           return const Center(
@@ -28,9 +26,7 @@ class SettingsProfilePage extends ConsumerWidget {
           );
         },
 
-        // ========================================================
-        // ERROR
-        // ========================================================
+        
 
         error: (error, stackTrace) {
           return Center(
@@ -72,9 +68,6 @@ class SettingsProfilePage extends ConsumerWidget {
           );
         },
 
-        // ========================================================
-        // CUSTOMER DATA
-        // ========================================================
 
         data: (customer) {
           if (customer == null) {
@@ -99,9 +92,7 @@ class SettingsProfilePage extends ConsumerWidget {
             );
           }
 
-          // ------------------------------------------------------
-          // CUSTOMER INFORMATION
-          // ------------------------------------------------------
+      
 
           final String name =
               customer['name']?.toString().trim().isNotEmpty == true
@@ -124,10 +115,7 @@ class SettingsProfilePage extends ConsumerWidget {
           final String initial =
               name.isNotEmpty ? name[0].toUpperCase() : '?';
 
-          // ------------------------------------------------------
-          // PROFILE PAGE UI
-          // ------------------------------------------------------
-
+          
           return SingleChildScrollView(
             padding: const EdgeInsets.all(24),
 
@@ -141,9 +129,6 @@ class SettingsProfilePage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
 
-                    // ============================================
-                    // PROFILE HEADER
-                    // ============================================
 
                     Card(
                       elevation: 1,
@@ -230,10 +215,7 @@ class SettingsProfilePage extends ConsumerWidget {
 
                     const SizedBox(height: 24),
 
-                    // ============================================
-                    // PERSONAL INFORMATION
-                    // ============================================
-
+                    
                     Text(
                       'Personal Information',
                       style: Theme.of(context)
@@ -297,9 +279,6 @@ class SettingsProfilePage extends ConsumerWidget {
 
                     const SizedBox(height: 24),
 
-                    // ============================================
-                    // REFRESH PROFILE
-                    // ============================================
 
                     OutlinedButton.icon(
                       onPressed: () {
@@ -320,11 +299,6 @@ class SettingsProfilePage extends ConsumerWidget {
     );
   }
 }
-
-// ============================================================
-// PROFILE INFORMATION TILE
-// ============================================================
-
 class _ProfileInfoTile extends StatelessWidget {
   const _ProfileInfoTile({
     required this.icon,
