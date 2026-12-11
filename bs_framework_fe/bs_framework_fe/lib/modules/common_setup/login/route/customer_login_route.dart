@@ -8,9 +8,7 @@ import 'package:bizsoft_frontend_framework/core/auth/bs_customer_auth_provider.d
 import '../presentation/page/login_page.dart';
 import '../presentation/page/signup_page.dart';
 
-// ============================================================================
 // CUSTOMER LOGIN ROUTE
-// ============================================================================
 
 class CustomerLoginRoute extends ConsumerStatefulWidget {
   const CustomerLoginRoute({
@@ -28,9 +26,7 @@ class _CustomerLoginRouteState
   bool _isLoggingIn = false;
   bool _isSigningUp = false;
 
-  // ==========================================================================
   // LOGIN
-  // ==========================================================================
 
   Future<void> _login(
     String email,
@@ -89,9 +85,7 @@ class _CustomerLoginRouteState
     }
   }
 
-  // ==========================================================================
   // SIGN UP
-  // ==========================================================================
 
   Future<void> _signup({
     required String name,
@@ -161,9 +155,7 @@ class _CustomerLoginRouteState
     }
   }
 
-  // ==========================================================================
   // OPEN SIGNUP PAGE
-  // ==========================================================================
 
   void _openSignup() {
     if (_isLoggingIn || _isSigningUp) return;
@@ -182,9 +174,7 @@ class _CustomerLoginRouteState
     );
   }
 
-  // ==========================================================================
   // CLEAN ERROR MESSAGE
-  // ==========================================================================
 
   String _cleanErrorMessage(Object error) {
     final message = error.toString();
@@ -196,9 +186,7 @@ class _CustomerLoginRouteState
     return message;
   }
 
-  // ==========================================================================
   // BUILD LOGIN PAGE
-  // ==========================================================================
 
   @override
   Widget build(BuildContext context) {
@@ -209,9 +197,7 @@ class _CustomerLoginRouteState
   }
 }
 
-// ============================================================================
 // CUSTOMER DASHBOARD PAGE
-// ============================================================================
 
 class CustomerLoginSuccessPage extends ConsumerWidget {
   const CustomerLoginSuccessPage({
@@ -444,9 +430,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
   }
 }
 
-// ============================================================================
 // CUSTOMER INFORMATION ROW
-// ============================================================================
 
 class _CustomerInfoRow extends StatelessWidget {
   const _CustomerInfoRow({

@@ -40,9 +40,7 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
-  // ============================================================
   // DISPOSE
-  // ============================================================
 
   @override
   void dispose() {
@@ -51,9 +49,7 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // ============================================================
   // LOGIN SUBMIT
-  // ============================================================
 
   Future<void> _submitLogin() async {
     if (_isSubmitting) return;
@@ -97,9 +93,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  // ============================================================
   // SIGNUP NAVIGATION
-  // ============================================================
 
   void _openSignUp() {
     if (_isSubmitting) return;
@@ -116,9 +110,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // ============================================================
   // MERCHANT REGISTRATION NAVIGATION
-  // ============================================================
 
   void _openMerchantRegistration() {
     if (_isSubmitting) return;
@@ -140,9 +132,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // ============================================================
   // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +152,16 @@ class _LoginPageState extends State<LoginPage> {
         child: SafeArea(
           child: Stack(
             children: [
-              
+              const Positioned(
+                top: -90,
+                right: -60,
+                child: _DecorativeCircle(size: 250),
+              ),
+              const Positioned(
+                bottom: -110,
+                left: -80,
+                child: _DecorativeCircle(size: 290),
+              ),
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
@@ -181,9 +180,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // ============================================================
   // LOGIN CARD
-  // ============================================================
 
   Widget _buildLoginCard() {
     return Container(
@@ -304,10 +301,8 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
-            // ==================================================
             // LOGIN BUTTON WITH ANIMATED LOADING
             // Same button style as SignUpPage
-            // ==================================================
 
             SizedBox(
               height: 54,
@@ -512,9 +507,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  // ============================================================
   // INPUT DECORATION
-  // ============================================================
 
   InputDecoration _inputDecoration({
     required String hint,
@@ -575,9 +568,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-// ============================================================
 // FIELD LABEL
-// ============================================================
 
 class _FieldLabel extends StatelessWidget {
   const _FieldLabel(this.text);
@@ -597,9 +588,7 @@ class _FieldLabel extends StatelessWidget {
   }
 }
 
-// ============================================================
 // GOOGLE MARK
-// ============================================================
 
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
@@ -623,9 +612,7 @@ class _GoogleMark extends StatelessWidget {
   }
 }
 
-// ============================================================
 // DECORATIVE CIRCLE
-// ============================================================
 
 class _DecorativeCircle extends StatelessWidget {
   const _DecorativeCircle({
