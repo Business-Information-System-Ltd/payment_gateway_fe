@@ -63,7 +63,7 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
 
       if (!mounted) return;
 
-      context.goNamed(BsRouteNames.home);
+      context.goNamed(BsRouteNames.customerDashboard);
     } catch (error) {
       if (!mounted) return;
 

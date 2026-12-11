@@ -268,28 +268,13 @@ class _CustomerLoginRouteState
                             ),
                           ),
 
-                          const SizedBox(height: 20),
 
                           // LOADING MESSAGE
 
-                          Text(
-                            _loadingMessage,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          
 
-                          const SizedBox(height: 8),
-
-                          const Text(
-                            'Please wait...',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey,
-                            ),
-                          ),
+                          
+                          
                         ],
                       ),
                     ),
@@ -381,9 +366,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
             );
           }
 
-          final customerId =
-              customer['id']?.toString() ?? '-';
-
+          
           final name =
               customer['name']?.toString() ?? '-';
 

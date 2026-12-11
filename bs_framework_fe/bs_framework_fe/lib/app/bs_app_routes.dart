@@ -17,6 +17,7 @@
 ===============================================================================
 */
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_dashboard_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../modules/settings/settings_profile_page.dart';
@@ -30,7 +31,7 @@ import '../sample/sample_report_page.dart';
 import '../shared/layout/bs_app_shell.dart';
 import 'bs_route_names.dart';
 import 'package:bizsoft_frontend_framework/modules/settings/settings_profile_page.dart';
-
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_profile_page.dart';
 class BsAppRoutes {
   const BsAppRoutes._();
 
@@ -50,14 +51,21 @@ class BsAppRoutes {
         ShellRoute(
           builder: (context, state, child) => BsAppShell(child: child),
           routes: [
-            
-
             GoRoute(
               name: BsRouteNames.customerDashboard,
               path: '/customer/dashboard',
               builder: (context, state) => const CustomerLoginSuccessPage(),
             ),
-
+            GoRoute(
+  name: BsRouteNames.merchantDashboard,
+  path: '/merchant/dashboard',
+  builder: (context, state) => const MerchantDashboardPage(),
+),
+GoRoute(
+  name: BsRouteNames.merchantProfile,
+  path: '/merchant/profile',
+  builder: (context, state) => const MerchantProfilePage(),
+),
             GoRoute(
               path: '/customer/profile',
               builder: (context, state) {
