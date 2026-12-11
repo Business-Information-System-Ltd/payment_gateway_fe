@@ -31,19 +31,14 @@ class BsMenuService {
         icon: Icons.dashboard_outlined,
         permissionCode: 'DASHBOARD.VIEW',
       ),
-      BsMenuItem(
-        title: 'Common Setup',
-        routePath: '/common/branches',
-        icon: Icons.settings_applications_outlined,
-        moduleCode: 'COMMON',
-        children: <BsMenuItem>[
+     
           BsMenuItem(
             title: 'Customer Dashboard',
             routePath: '/customer/dashboard',
             icon: Icons.people_alt_outlined,
             // permissionCode: 'COMMON.BRANCH.VIEW',
           ),
-          BsMenuItem(
+         /* BsMenuItem(
             title: 'Branch',
             routePath: '/common/branches',
             icon: Icons.account_tree_outlined,
@@ -73,9 +68,9 @@ class BsMenuService {
             icon: Icons.local_shipping_outlined,
             permissionCode: 'COMMON.SUPPLIER.VIEW',
           ),
-        ],
-      ),
-      BsMenuItem(
+        
+      */
+      /*BsMenuItem(
         title: 'Samples',
         routePath: '/sample/material-widgets',
         icon: Icons.widgets_outlined,
@@ -139,7 +134,7 @@ class BsMenuService {
             permissionCode: 'FAR.REPORT.ASSET_REGISTER',
           ),
         ],
-      ),
+      ),*/
       BsMenuItem(
         title: 'Settings',
         routePath: '/settings/profile',

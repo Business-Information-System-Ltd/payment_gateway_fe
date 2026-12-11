@@ -91,7 +91,7 @@ import 'bs_user_context.dart';
 final bsMockCurrentUserIdProvider =
     StateProvider<String>(
   (ref) {
-    return 'u003';
+    return 'u001';
   },
 );
 
@@ -110,6 +110,18 @@ final bsMockUsersProvider =
       'FAR.REPORT.ASSET_REGISTER',
       'SETTINGS.VIEW',
     };
+     final customerPermissions = <String>{
+      'DASHBOARD.VIEW',
+      //'COMMON.DEPARTMENT.VIEW',
+      //'COMMON.CURRENCY.VIEW',
+      //'COMMON.PARTNER.VIEW',
+      //'COMMON.SUPPLIER.VIEW',
+      //'FAR.ASSET.VIEW',
+     // 'FAR.TRANSACTION.VIEW',
+     // 'FAR.REPORT.ASSET_REGISTER',
+      'SETTINGS.VIEW',
+    };
+
 
     return {
     
@@ -152,7 +164,7 @@ final bsMockUsersProvider =
         defaultLegalEntityId: 2,
         permissions: commonPermissions,
       ),
-      'u003': BsUserContext(
+      'u004': BsUserContext(
         userId: 'u003',
         displayName: 'Aye Aye Win',
         email: 'ayeayewin@gmail.com',
@@ -187,7 +199,7 @@ final bsMockUsersProvider =
           7,
         ],
         defaultLegalEntityId: 1,
-        permissions: commonPermissions,
+        permissions: customerPermissions,
       ),
     };
     
