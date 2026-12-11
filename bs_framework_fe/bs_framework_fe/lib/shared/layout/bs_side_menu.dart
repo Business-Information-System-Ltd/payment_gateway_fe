@@ -30,7 +30,8 @@ class BsSideMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(bsVisibleMenuItemsProvider);
+    // final items = ref.watch(bsVisibleMenuItemsProvider);
+    final menuAsync = ref.watch(bsVisibleMenuItemsProvider);
     final isExpanded = ref.watch(bsShellStateProvider).isSideMenuExpanded;
     final currentPath = GoRouterState.of(context).uri.path;
     final theme = Theme.of(context);
@@ -80,16 +81,39 @@ class BsSideMenu extends ConsumerWidget {
                   horizontal: isExpanded ? 6 : 4,
                   vertical: 4,
                 ),
-                children: [
-                  for (final item in items)
-                    if (isExpanded)
-                      _ExpandedMenuEntry(item: item, currentPath: currentPath)
-                    else
-                      ..._collapsedEntries(context, item, currentPath),
-                ],
-              ),
+               children: menuAsync.when(
+  data: (items) => [
+    for (final item in items)
+      if (isExpanded)
+        _ExpandedMenuEntry(
+          item: item,
+          currentPath: currentPath,
+        )
+      else
+        ..._collapsedEntries(context, item, currentPath),
+  ],
+  loading: () => [
+    const Padding(
+      padding: EdgeInsets.all(20),
+      child: Center(
+        child: CircularProgressIndicator(),
+      ),
+    ),
+  ],
+  error: (error, stackTrace) => [
+    Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text(
+        'Unable to load menu.\n$error',
+        style: theme.textTheme.bodySmall,
+      ),
+    ),
+  ],
+),
             ),
+            )
           ],
+        
         ),
       ),
     );

@@ -6,7 +6,7 @@ import 'package:bizsoft_frontend_framework/core/auth/bs_customer_auth_provider.d
 
 import '../presentation/page/login_page.dart';
 import '../presentation/page/signup_page.dart';
-
+import 'package:bizsoft_frontend_framework/core/auth/bs_portal_auth_provider.dart';
 // ============================================================================
 // CUSTOMER LOGIN ROUTE
 // ============================================================================
@@ -55,6 +55,16 @@ class _CustomerLoginRouteState
       if (!mounted) return;
 
       final customer = response['customer'];
+      final token = response['token']?.toString();
+
+if (token == null || token.isEmpty) {
+  throw Exception('Customer authentication token is missing.');
+}
+
+await ref.read(bsPortalAuthStorageProvider).saveLogin(
+  token: token,
+  role: 'customer',
+);
 
       String customerName = 'Customer';
 

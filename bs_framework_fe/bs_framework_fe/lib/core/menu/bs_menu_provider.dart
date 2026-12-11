@@ -16,9 +16,46 @@
 
 ===============================================================================
 */
+// import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// import '../auth/bs_permission_provider.dart';
+// import 'bs_menu_item.dart';
+// import 'bs_menu_service.dart';
+
+// final bsMenuServiceProvider = Provider<BsMenuService>((ref) {
+//   return const BsMenuService();
+// });
+
+// final bsMenuItemsProvider = Provider<List<BsMenuItem>>((ref) {
+//   return ref.watch(bsMenuServiceProvider).getMenuItems();
+// });
+
+// final bsVisibleMenuItemsProvider = Provider<List<BsMenuItem>>((ref) {
+//   final permissionService = ref.watch(bsPermissionServiceProvider);
+//   final items = ref.watch(bsMenuItemsProvider);
+
+//   BsMenuItem? filterItem(BsMenuItem item) {
+//     final visibleChildren = item.children.map(filterItem).whereType<BsMenuItem>().toList();
+//     final allowed = permissionService.hasPermission(item.permissionCode);
+//     if (!allowed && visibleChildren.isEmpty) {
+//       return null;
+//     }
+//     return BsMenuItem(
+//       title: item.title,
+//       routePath: visibleChildren.isNotEmpty ? visibleChildren.first.routePath : item.routePath,
+//       icon: item.icon,
+//       moduleCode: item.moduleCode,
+//       permissionCode: item.permissionCode,
+//       children: visibleChildren,
+//     );
+//   }
+
+//   return items.map(filterItem).whereType<BsMenuItem>().toList();
+// });
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../auth/bs_permission_provider.dart';
+import '../auth/bs_portal_auth_provider.dart';
 import 'bs_menu_item.dart';
 import 'bs_menu_service.dart';
 
@@ -26,29 +63,17 @@ final bsMenuServiceProvider = Provider<BsMenuService>((ref) {
   return const BsMenuService();
 });
 
-final bsMenuItemsProvider = Provider<List<BsMenuItem>>((ref) {
-  return ref.watch(bsMenuServiceProvider).getMenuItems();
-});
+final bsVisibleMenuItemsProvider =
+    FutureProvider<List<BsMenuItem>>((ref) async {
+  final me = await ref.watch(bsPortalMeProvider.future);
 
-final bsVisibleMenuItemsProvider = Provider<List<BsMenuItem>>((ref) {
-  final permissionService = ref.watch(bsPermissionServiceProvider);
-  final items = ref.watch(bsMenuItemsProvider);
+  final rawMenus = me['menus'];
 
-  BsMenuItem? filterItem(BsMenuItem item) {
-    final visibleChildren = item.children.map(filterItem).whereType<BsMenuItem>().toList();
-    final allowed = permissionService.hasPermission(item.permissionCode);
-    if (!allowed && visibleChildren.isEmpty) {
-      return null;
-    }
-    return BsMenuItem(
-      title: item.title,
-      routePath: visibleChildren.isNotEmpty ? visibleChildren.first.routePath : item.routePath,
-      icon: item.icon,
-      moduleCode: item.moduleCode,
-      permissionCode: item.permissionCode,
-      children: visibleChildren,
-    );
+  if (rawMenus is! List) {
+    throw Exception('Invalid menus data from server.');
   }
 
-  return items.map(filterItem).whereType<BsMenuItem>().toList();
+  final menuService = ref.watch(bsMenuServiceProvider);
+
+  return menuService.getMenuItems();
 });

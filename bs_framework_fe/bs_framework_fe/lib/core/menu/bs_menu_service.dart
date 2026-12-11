@@ -38,6 +38,11 @@ class BsMenuService {
             icon: Icons.people_alt_outlined,
             // permissionCode: 'COMMON.BRANCH.VIEW',
           ),
+          BsMenuItem(
+      title: 'Customer Order',
+      routePath: '/merchant/customer-orders',
+      icon: Icons.shopping_cart_outlined,
+    ),
          /* BsMenuItem(
             title: 'Branch',
             routePath: '/common/branches',
@@ -136,6 +141,11 @@ class BsMenuService {
         ],
       ),*/
       BsMenuItem(
+      title: 'Settlement',
+      routePath: '/merchant/settlement',
+      icon: Icons.account_balance_wallet_outlined,
+    ),
+      BsMenuItem(
         title: 'Settings',
         routePath: '/settings/profile',
         icon: Icons.manage_accounts_outlined,
@@ -157,4 +167,5 @@ class BsMenuService {
       ),
     ];
   }
+  
 }

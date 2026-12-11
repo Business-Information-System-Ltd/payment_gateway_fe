@@ -1,27 +1,21 @@
-
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/controller/merchant_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:bizsoft_frontend_framework/core/auth/bs_portal_auth_provider.dart';
 import 'package:bizsoft_frontend_framework/app/bs_route_names.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
 
 class MerchantLoginPage extends ConsumerStatefulWidget {
-  const MerchantLoginPage({
-    super.key,
-    required this.apiService,
-  });
+  const MerchantLoginPage({super.key, required this.apiService});
 
   final MerchantApiService apiService;
 
   @override
-  ConsumerState<MerchantLoginPage> createState() =>
-      _MerchantLoginPageState();
+  ConsumerState<MerchantLoginPage> createState() => _MerchantLoginPageState();
 }
 
-class _MerchantLoginPageState
-    extends ConsumerState<MerchantLoginPage> {
+class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -66,16 +60,16 @@ class _MerchantLoginPageState
       final token = response['token']?.toString();
 
       if (token == null || token.trim().isEmpty) {
-        throw const FormatException(
-          'Authentication token is missing.',
-        );
+        throw const FormatException('Authentication token is missing.');
       }
 
       ref.read(merchantProfileProvider.notifier).state =
           Map<String, dynamic>.from(merchant);
 
       ref.read(merchantTokenProvider.notifier).state = token;
-
+      await ref
+          .read(bsPortalAuthStorageProvider)
+          .saveLogin(token: token, role: 'merchant');
       if (!mounted) return;
 
       context.goNamed(BsRouteNames.home);
@@ -107,11 +101,7 @@ class _MerchantLoginPageState
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF142B52),
-              Color(0xFF2857A4),
-              Color(0xFF5488DB),
-            ],
+            colors: [Color(0xFF142B52), Color(0xFF2857A4), Color(0xFF5488DB)],
           ),
         ),
         child: SafeArea(
@@ -131,9 +121,7 @@ class _MerchantLoginPageState
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 430,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 430),
                     child: _buildLoginCard(),
                   ),
                 ),
@@ -184,11 +172,7 @@ class _MerchantLoginPageState
             const Text(
               'Sign in to manage your business account',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: _muted,
-                fontSize: 14,
-                height: 1.4,
-              ),
+              style: TextStyle(color: _muted, fontSize: 14, height: 1.4),
             ),
 
             const SizedBox(height: 30),
@@ -214,8 +198,7 @@ class _MerchantLoginPageState
                   return 'Please enter your email';
                 }
 
-                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                    .hasMatch(email)) {
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
                   return 'Enter a valid email address';
                 }
 
@@ -240,9 +223,7 @@ class _MerchantLoginPageState
                 hint: 'Enter your password',
                 prefixIcon: Icons.lock_outline_rounded,
                 suffixIcon: IconButton(
-                  tooltip: _passwordVisible
-                      ? 'Hide password'
-                      : 'Show password',
+                  tooltip: _passwordVisible ? 'Hide password' : 'Show password',
                   onPressed: _isSubmitting
                       ? null
                       : () {
@@ -271,7 +252,6 @@ class _MerchantLoginPageState
             const SizedBox(height: 26),
 
             _buildLoginButton(),
-
           ],
         ),
       ),
@@ -331,10 +311,7 @@ class _MerchantLoginPageState
                       ),
                     ),
                     SizedBox(width: 9),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 19,
-                    ),
+                    Icon(Icons.arrow_forward_rounded, size: 19),
                   ],
                 ),
         ),
@@ -349,10 +326,7 @@ class _MerchantLoginPageState
         height: 56,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [
-              Color(0xFF4D84E5),
-              Color(0xFF2857A4),
-            ],
+            colors: [Color(0xFF4D84E5), Color(0xFF2857A4)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -381,53 +355,31 @@ class _MerchantLoginPageState
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFFAAB3C1),
-        fontSize: 14,
-      ),
-      prefixIcon: Icon(
-        prefixIcon,
-        color: _muted,
-        size: 20,
-      ),
+      hintStyle: const TextStyle(color: Color(0xFFAAB3C1), fontSize: 14),
+      prefixIcon: Icon(prefixIcon, color: _muted, size: 20),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: const Color(0xFFF8FAFD),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 17,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFE4E9F0),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFE4E9F0)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFE4E9F0),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFE4E9F0)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: _blue,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _blue, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFD94B55),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFD94B55)),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(
-          color: Color(0xFFD94B55),
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: Color(0xFFD94B55), width: 1.5),
       ),
     );
   }
@@ -452,9 +404,7 @@ class _FieldLabel extends StatelessWidget {
 }
 
 class _DecorativeCircle extends StatelessWidget {
-  const _DecorativeCircle({
-    required this.size,
-  });
+  const _DecorativeCircle({required this.size});
 
   final double size;
 
