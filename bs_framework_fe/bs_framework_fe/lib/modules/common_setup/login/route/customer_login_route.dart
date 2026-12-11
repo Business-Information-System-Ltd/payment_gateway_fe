@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,10 +25,8 @@ class CustomerLoginRoute extends ConsumerStatefulWidget {
 class _CustomerLoginRouteState
     extends ConsumerState<CustomerLoginRoute> {
 
-  bool _loading = false;
-
-  // Loading message
-  String _loadingMessage = 'Please wait...';
+  bool _isLoggingIn = false;
+  bool _isSigningUp = false;
 
   // ==========================================================================
   // LOGIN
@@ -37,11 +36,10 @@ class _CustomerLoginRouteState
     String email,
     String password,
   ) async {
-    if (_loading) return;
+    if (_isLoggingIn || _isSigningUp) return;
 
     setState(() {
-      _loading = true;
-      _loadingMessage = 'Signing in...';
+      _isLoggingIn = true;
     });
 
     try {
@@ -73,7 +71,6 @@ class _CustomerLoginRouteState
       );
 
       context.go('/');
-
     } catch (e) {
       if (!mounted) return;
 
@@ -86,8 +83,7 @@ class _CustomerLoginRouteState
     } finally {
       if (mounted) {
         setState(() {
-          _loading = false;
-          _loadingMessage = 'Please wait...';
+          _isLoggingIn = false;
         });
       }
     }
@@ -104,16 +100,13 @@ class _CustomerLoginRouteState
     required String address,
     required String password,
   }) async {
-
-     if (_loading) return;
+    if (_isLoggingIn || _isSigningUp) return;
 
     setState(() {
-      _loading = true;
-      _loadingMessage = 'Creating your account...';
+      _isSigningUp = true;
     });
 
     try {
-     
       final response = await ref
           .read(customerAuthProvider)
           .signup(
@@ -126,7 +119,6 @@ class _CustomerLoginRouteState
 
       if (!mounted) return;
 
-     
       final customer = response['customer'];
 
       String customerName = name;
@@ -136,16 +128,10 @@ class _CustomerLoginRouteState
             customer['name']?.toString() ?? name;
       }
 
-      // ------------------------------------------------------------
-      // 3. REFRESH CUSTOMER PROFILE
-      // ------------------------------------------------------------
-
+      // Refresh customer profile
       ref.invalidate(customerProfileProvider);
 
-      // ------------------------------------------------------------
-      // 4. SHOW SUCCESS MESSAGE
-      // ------------------------------------------------------------
-
+      // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -155,9 +141,8 @@ class _CustomerLoginRouteState
         ),
       );
 
-    
+      // Return to login page
       Navigator.of(context).pop();
-
     } catch (e) {
       if (!mounted) return;
 
@@ -170,18 +155,18 @@ class _CustomerLoginRouteState
     } finally {
       if (mounted) {
         setState(() {
-          _loading = false;
-          _loadingMessage = 'Please wait...';
+          _isSigningUp = false;
         });
       }
     }
   }
 
+  // ==========================================================================
   // OPEN SIGNUP PAGE
-  
+  // ==========================================================================
 
   void _openSignup() {
-    // if (_loading) return;
+    if (_isLoggingIn || _isSigningUp) return;
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -217,88 +202,9 @@ class _CustomerLoginRouteState
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-
-        // ----------------------------------------------------------
-        // LOGIN PAGE
-        // ----------------------------------------------------------
-
-        LoginPage(
-          onLogin: _login,
-          onCreateAccount: _openSignup,
-        ),
-
-        // ----------------------------------------------------------
-        // LOADING OVERLAY
-        // ----------------------------------------------------------
-
-        if (_loading)
-          Positioned.fill(
-            child: AbsorbPointer(
-              absorbing: true,
-              child: Container(
-                color: Colors.black45,
-                child: Center(
-                  child: Card(
-                    elevation: 8,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 35,
-                        vertical: 30,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-
-                          // CIRCULAR PROGRESS INDICATOR
-
-                          const SizedBox(
-                            width: 45,
-                            height: 45,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 4,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(
-                                Colors.blue,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          // LOADING MESSAGE
-
-                          Text(
-                            _loadingMessage,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          const Text(
-                            'Please wait...',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
+    return LoginPage(
+      onLogin: _login,
+      onCreateAccount: _openSignup,
     );
   }
 }
@@ -321,9 +227,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
 
     return Scaffold(
       body: customerAsync.when(
-
         // LOADING
-
         loading: () {
           return const Center(
             child: CircularProgressIndicator(),
@@ -331,7 +235,6 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
         },
 
         // ERROR
-
         error: (error, stackTrace) {
           return Center(
             child: Padding(
@@ -371,7 +274,6 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
         },
 
         // DATA
-
         data: (customer) {
           if (customer == null) {
             return const Center(
@@ -406,10 +308,9 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
                 constraints: const BoxConstraints(
                   maxWidth: 700,
                 ),
-                /*child: Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-
                     const SizedBox(height: 20),
 
                     const Icon(
@@ -437,7 +338,6 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
-
                             Text(
                               'Customer Information',
                               style: Theme.of(context)
@@ -515,7 +415,6 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
                             );
 
                             context.go('/login');
-
                           } catch (e) {
                             if (!context.mounted) return;
 
@@ -535,7 +434,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
                       ),
                     ),
                   ],
-                ),*/
+                ),
               ),
             ),
           );
