@@ -75,13 +75,13 @@ class BsSideMenu extends ConsumerWidget {
                           .expandSideMenu(),
                     ),
             ),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isExpanded ? 6 : 4,
-                  vertical: 4,
-                ),
-               children: menuAsync.when(
+           Expanded(
+  child: ListView(
+    padding: EdgeInsets.symmetric(
+      horizontal: isExpanded ? 6 : 4,
+      vertical: 4,
+    ),
+    children: menuAsync.when(
   data: (items) => [
     for (final item in items)
       if (isExpanded)
@@ -110,8 +110,8 @@ class BsSideMenu extends ConsumerWidget {
     ),
   ],
 ),
-            ),
-            )
+  ),
+),
           ],
         
         ),

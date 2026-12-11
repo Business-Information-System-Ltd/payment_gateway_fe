@@ -1,21 +1,3 @@
-/*
-===============================================================================
- BizSoft Frontend Framework
-===============================================================================
-
- File Name    : bs_menu_service.dart
- Purpose      : Mock menu service for the first role-sensitive side menu.
- Company      : BizSoft Systems
- Created By   : BizSoft Frontend Framework Team
-
- Notes        :
- - This is a common framework widget or source file.
- - Do not add FAR, HR, Partner, or module-specific business logic here unless this file is inside a module folder.
- - Use Theme.of(context) to support future theme changes where UI styling is needed.
- - Business screens should use BizSoft reusable widgets instead of raw Flutter widgets.
-
-===============================================================================
-*/
 import 'package:flutter/material.dart';
 
 import 'bs_menu_item.dart';
@@ -23,149 +5,112 @@ import 'bs_menu_item.dart';
 class BsMenuService {
   const BsMenuService();
 
-  List<BsMenuItem> getMenuItems() {
-    return const <BsMenuItem>[
-      BsMenuItem(
-        title: 'Dashboard',
-        routePath: '/',
-        icon: Icons.dashboard_outlined,
-        permissionCode: 'DASHBOARD.VIEW',
-      ),
-     
-          BsMenuItem(
-            title: 'Customer Dashboard',
-            routePath: '/customer/dashboard',
-            icon: Icons.people_alt_outlined,
-            // permissionCode: 'COMMON.BRANCH.VIEW',
-          ),
-          BsMenuItem(
-      title: 'Customer Order',
-      routePath: '/merchant/customer-orders',
-      icon: Icons.shopping_cart_outlined,
-    ),
-         /* BsMenuItem(
-            title: 'Branch',
-            routePath: '/common/branches',
-            icon: Icons.account_tree_outlined,
-            permissionCode: 'COMMON.BRANCH.VIEW',
-          ),
-          BsMenuItem(
-            title: 'Department',
-            routePath: '/common/departments',
-            icon: Icons.groups_2_outlined,
-            permissionCode: 'COMMON.DEPARTMENT.VIEW',
-          ),
-          BsMenuItem(
-            title: 'Currency',
-            routePath: '/common/currencies',
-            icon: Icons.payments_outlined,
-            permissionCode: 'COMMON.CURRENCY.VIEW',
-          ),
-          BsMenuItem(
-            title: 'Partner Master',
-            routePath: '/partners',
-            icon: Icons.handshake_outlined,
-            permissionCode: 'COMMON.PARTNER.VIEW',
-          ),
-          BsMenuItem(
-            title: 'Supplier Entry',
-            routePath: '/suppliers',
-            icon: Icons.local_shipping_outlined,
-            permissionCode: 'COMMON.SUPPLIER.VIEW',
-          ),
-        
-      */
-      /*BsMenuItem(
-        title: 'Samples',
-        routePath: '/sample/material-widgets',
-        icon: Icons.widgets_outlined,
-        children: <BsMenuItem>[
-          BsMenuItem(
-            title: 'Material Widgets',
-            routePath: '/sample/material-widgets',
-            icon: Icons.widgets_outlined,
-          ),
-          BsMenuItem(
-            title: 'Master Form',
-            routePath: '/sample/master-form',
-            icon: Icons.edit_note_outlined,
-          ),
-          BsMenuItem(
-            title: 'Master List',
-            routePath: '/sample/master-list',
-            icon: Icons.table_rows_outlined,
-          ),
-          BsMenuItem(
-            title: 'Lookup',
-            routePath: '/sample/lookup',
-            icon: Icons.search_outlined,
-          ),
-          BsMenuItem(
-            title: 'Report',
-            routePath: '/sample/report',
-            icon: Icons.assessment_outlined,
-          ),
-        ],
-      ),
-      BsMenuItem(
-        title: 'FAR',
-        routePath: '/far/assets',
-        icon: Icons.inventory_2_outlined,
-        moduleCode: 'FAR',
-        children: <BsMenuItem>[
-          BsMenuItem(
-            title: 'Asset Register',
-            routePath: '/far/assets',
-            icon: Icons.inventory_outlined,
-            permissionCode: 'FAR.ASSET.VIEW',
-          ),
-          BsMenuItem(
-            title: 'Asset Transactions',
-            routePath: '/far/transactions',
-            icon: Icons.swap_horiz_outlined,
-            permissionCode: 'FAR.TRANSACTION.VIEW',
-          ),
-        ],
-      ),
-      BsMenuItem(
-        title: 'Reports',
-        routePath: '/far/reports/asset-register',
-        icon: Icons.assessment_outlined,
-        children: <BsMenuItem>[
-          BsMenuItem(
-            title: 'Asset Register Report',
-            routePath: '/far/reports/asset-register',
-            icon: Icons.description_outlined,
-            permissionCode: 'FAR.REPORT.ASSET_REGISTER',
-          ),
-        ],
-      ),*/
-      BsMenuItem(
-      title: 'Settlement',
-      routePath: '/merchant/settlement',
-      icon: Icons.account_balance_wallet_outlined,
-    ),
-      BsMenuItem(
-        title: 'Settings',
-        routePath: '/settings/profile',
-        icon: Icons.manage_accounts_outlined,
-        permissionCode: 'SETTINGS.VIEW',
-        children: <BsMenuItem>[
-          BsMenuItem(
-            title: 'User Profile',
-            routePath: '/settings/profile',
-            icon: Icons.person_outline,
-            permissionCode: 'SETTINGS.VIEW',
-          ),
-          BsMenuItem(
-            title: 'System Settings',
-            routePath: '/settings/system',
-            icon: Icons.tune_outlined,
-            permissionCode: 'SETTINGS.VIEW',
-          ),
-        ],
-      ),
-    ];
+  List<BsMenuItem> getMenuItems(
+    List<dynamic> menuData, {
+    required String role,
+    required Set<String> permissions,
+  }) {
+    final normalizedRole = role.toLowerCase();
+    final result = <BsMenuItem>[];
+
+    for (final menu in menuData) {
+      if (menu is! Map) continue;
+
+      final key = menu['key']?.toString().toLowerCase() ?? '';
+      final permission =
+          menu['permission']?.toString().toLowerCase() ?? '';
+
+      if (permission.isEmpty || !permissions.contains(permission)) {
+        continue;
+      }
+
+      switch (key) {
+        case 'dashboard':
+          result.add(
+            const BsMenuItem(
+              title: 'Dashboard',
+              routePath: '/',
+              icon: Icons.dashboard_outlined,
+              permissionCode: 'dashboard.view',
+            ),
+          );
+          break;
+
+        case 'customer_dashboard':
+          if (normalizedRole == 'customer') {
+            result.add(
+              const BsMenuItem(
+                title: 'Customer Dashboard',
+                routePath: '/customer/dashboard',
+                icon: Icons.people_alt_outlined,
+                permissionCode: 'customer_dashboard.view',
+              ),
+            );
+          }
+          break;
+
+        case 'customer_order':
+          if (normalizedRole == 'merchant') {
+            result.add(
+              const BsMenuItem(
+                title: 'Customer Order',
+                routePath: '/merchant/customer-orders',
+                icon: Icons.shopping_cart_outlined,
+                permissionCode: 'customer_order.view',
+              ),
+            );
+          }
+          break;
+
+        case 'settlement':
+          if (normalizedRole == 'merchant') {
+            result.add(
+              const BsMenuItem(
+                title: 'Settlement',
+                routePath: '/merchant/settlement',
+                icon: Icons.account_balance_wallet_outlined,
+                permissionCode: 'settlement.view',
+              ),
+            );
+          }
+          break;
+
+        case 'settings':
+          final profileItem = normalizedRole == 'merchant'
+              ? const BsMenuItem(
+                  title: 'Merchant Profile',
+                  routePath: '/merchant/profile',
+                  icon: Icons.storefront_outlined,
+                  permissionCode: 'settings.view',
+                )
+              : const BsMenuItem(
+                  title: 'User Profile',
+                  routePath: '/settings/profile',
+                  icon: Icons.person_outline,
+                  permissionCode: 'settings.view',
+                );
+
+          result.add(
+            BsMenuItem(
+              title: 'Settings',
+              routePath: profileItem.routePath,
+              icon: Icons.settings_outlined,
+              permissionCode: 'settings.view',
+              children: [
+                profileItem,
+                const BsMenuItem(
+                  title: 'System Settings',
+                  routePath: '/settings/system',
+                  icon: Icons.tune_outlined,
+                  permissionCode: 'settings.view',
+                ),
+              ],
+            ),
+          );
+          break;
+      }
+    }
+
+    return result;
   }
-  
 }

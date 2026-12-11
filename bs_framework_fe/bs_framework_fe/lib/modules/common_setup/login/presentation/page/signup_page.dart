@@ -1,6 +1,4 @@
 
-
-
 import 'package:flutter/material.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -137,7 +135,6 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
-    // Signup was opened from LoginPage using Navigator.push.
     Navigator.of(context).pop();
   }
 
@@ -168,13 +165,11 @@ class _SignUpPageState extends State<SignUpPage> {
                 right: -60,
                 child: _DecorativeCircle(size: 250),
               ),
-
               const Positioned(
                 bottom: -110,
                 left: -80,
                 child: _DecorativeCircle(size: 290),
               ),
-
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(22),
@@ -392,7 +387,7 @@ class _SignUpPageState extends State<SignUpPage> {
             const SizedBox(height: 22),
 
             // ==================================================
-            // CREATE ACCOUNT BUTTON WITH LOADING SPINNER
+            // CREATE ACCOUNT BUTTON WITH LOADING
             // ==================================================
 
             SizedBox(
@@ -412,24 +407,34 @@ class _SignUpPageState extends State<SignUpPage> {
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? const Row(
                           key: ValueKey('signup_loading'),
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
+                            SizedBox(width: 10),
+                            Text(
+                              'Creating account...',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         )
                       : const Row(
                           key: ValueKey('signup_button'),
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Create account',
+                              'Create Account',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
@@ -482,8 +487,9 @@ class _SignUpPageState extends State<SignUpPage> {
             SizedBox(
               height: 50,
               child: OutlinedButton(
-                onPressed:
-                    _isSubmitting ? null : widget.onGoogleSignUp,
+                onPressed: _isSubmitting
+                    ? null
+                    : widget.onGoogleSignUp,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _navy,
                   side: const BorderSide(
@@ -525,8 +531,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   ),
                 ),
                 TextButton(
-                  onPressed:
-                      _isSubmitting ? null : _openLoginPage,
+                  onPressed: _isSubmitting ? null : _openLoginPage,
                   style: TextButton.styleFrom(
                     foregroundColor: _blue,
                     padding: EdgeInsets.zero,

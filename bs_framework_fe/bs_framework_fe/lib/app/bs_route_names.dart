@@ -46,4 +46,4 @@ class BsRouteNames {
   static const customerDashboard = 'customerDashboard';
   static const merchantLogin = 'merchantLogin';
   static const merchantDashboard = 'merchantDashboard';
-}
+  static const merchantProfile = 'merchantProfile';}

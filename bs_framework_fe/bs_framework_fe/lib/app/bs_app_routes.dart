@@ -1,4 +1,3 @@
-
 /*
 ===============================================================================
  BizSoft Frontend Framework
@@ -11,8 +10,8 @@
 
 ===============================================================================
 */
-
-import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/route/merchants_registration_route.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_dashboard_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,16 +30,8 @@ import '../sample/sample_report_page.dart';
 import '../shared/layout/bs_app_shell.dart';
 
 import 'bs_route_names.dart';
-
-
-
-// TODO:
-// Import your actual MerchantsRegistrationPage file here.
-// Example:
-// import '../modules/merchants/registration/presentation/pages/merchants_registration_page.dart';
-
-// TODO:
-// Import the file containing CustomerLoginSuccessPage here.
+import 'package:bizsoft_frontend_framework/modules/settings/settings_profile_page.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_profile_page.dart';
 
 class BsAppRoutes {
   const BsAppRoutes._();
@@ -64,7 +55,7 @@ class BsAppRoutes {
           name: BsRouteNames.customerLogin,
           builder: (context, state) => const CustomerLoginRoute(),
         ),
-       /* GoRoute(
+        /* GoRoute(
         path: '/merchants/register',
         name: 'merchantsRegister',
         builder: (context, state) {
@@ -90,21 +81,27 @@ class BsAppRoutes {
         // ============================================================
         // APPLICATION SHELL
         // ============================================================
-
         ShellRoute(
           builder: (context, state, child) {
             return BsAppShell(child: child);
           },
 
           routes: [
-            
-
             GoRoute(
               name: BsRouteNames.customerDashboard,
               path: '/customer/dashboard',
               builder: (context, state) => const CustomerLoginSuccessPage(),
             ),
-
+            GoRoute(
+              name: BsRouteNames.merchantDashboard,
+              path: '/merchant/dashboard',
+              builder: (context, state) => const MerchantDashboardPage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.merchantProfile,
+              path: '/merchant/profile',
+              builder: (context, state) => const MerchantProfilePage(),
+            ),
             GoRoute(
               path: '/customer/profile',
               builder: (context, state) {
@@ -185,7 +182,6 @@ class BsAppRoutes {
             // --------------------------------------------------------
             // SETTINGS SYSTEM
             // --------------------------------------------------------
-
             GoRoute(
               name: BsRouteNames.settingsSystem,
               path: '/settings/system',
@@ -200,13 +196,10 @@ class BsAppRoutes {
       // ==============================================================
       // ERROR PAGE
       // ==============================================================
-
       errorBuilder: (context, state) {
         return Scaffold(
           body: Center(
-            child: Text(
-              state.error?.toString() ?? 'Page not found',
-            ),
+            child: Text(state.error?.toString() ?? 'Page not found'),
           ),
         );
       },

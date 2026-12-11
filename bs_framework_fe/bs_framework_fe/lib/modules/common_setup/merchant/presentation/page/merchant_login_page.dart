@@ -1,3 +1,4 @@
+import 'package:bizsoft_frontend_framework/core/menu/bs_menu_provider.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/controller/merchant_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,12 +68,16 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
           Map<String, dynamic>.from(merchant);
 
       ref.read(merchantTokenProvider.notifier).state = token;
-      await ref
-          .read(bsPortalAuthStorageProvider)
-          .saveLogin(token: token, role: 'merchant');
+      await ref.read(bsPortalAuthStorageProvider).saveLogin(
+  token: token,
+  role: 'merchant',
+);
       if (!mounted) return;
+      ref.invalidate(bsPortalMeProvider);
+ref.invalidate(bsVisibleMenuItemsProvider);
 
-      context.goNamed(BsRouteNames.home);
+context.go('/dashboard');
+      context.goNamed(BsRouteNames.customerDashboard);
     } catch (error) {
       if (!mounted) return;
 

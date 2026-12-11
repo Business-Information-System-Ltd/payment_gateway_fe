@@ -1,8 +1,8 @@
 
-import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
-import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
 import 'package:flutter/material.dart';
 
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
 
 typedef LoginCallback = Future<void> Function(
@@ -40,25 +40,9 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
-  void _openMerchantRegistration() {
-    if (_isSubmitting) return;
-
-    if (widget.onMerchantRegistration != null) {
-      widget.onMerchantRegistration!.call();
-      return;
-    }
-
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MerchantRegistrationPage(
-          gatewayId: 1,
-          apiService: MerchantApiService(
-            baseUrl: 'http://127.0.0.1:8000',
-          ),
-        ),
-      ),
-    );
-  }
+  // ============================================================
+  // DISPOSE
+  // ============================================================
 
   @override
   void dispose() {
@@ -67,7 +51,10 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  // Login Form Submit
+  // ============================================================
+  // LOGIN SUBMIT
+  // ============================================================
+
   Future<void> _submitLogin() async {
     if (_isSubmitting) return;
 
@@ -77,6 +64,7 @@ class _LoginPageState extends State<LoginPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Login callback is not configured.'),
+          backgroundColor: Colors.red,
         ),
       );
       return;
@@ -109,7 +97,10 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  // Open Sign Up Page
+  // ============================================================
+  // SIGNUP NAVIGATION
+  // ============================================================
+
   void _openSignUp() {
     if (_isSubmitting) return;
 
@@ -124,6 +115,34 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+
+  // ============================================================
+  // MERCHANT REGISTRATION NAVIGATION
+  // ============================================================
+
+  void _openMerchantRegistration() {
+    if (_isSubmitting) return;
+
+    if (widget.onMerchantRegistration != null) {
+      widget.onMerchantRegistration!.call();
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MerchantRegistrationPage(
+          gatewayId: 1,
+          apiService: MerchantApiService(
+            baseUrl: 'http://127.0.0.1:8000',
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -143,21 +162,14 @@ class _LoginPageState extends State<LoginPage> {
         child: SafeArea(
           child: Stack(
             children: [
-              const Positioned(
-                top: -90,
-                right: -60,
-                child: _DecorativeCircle(size: 250),
-              ),
-              const Positioned(
-                bottom: -110,
-                left: -80,
-                child: _DecorativeCircle(size: 290),
-              ),
+              
               Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 430),
+                    constraints: const BoxConstraints(
+                      maxWidth: 430,
+                    ),
                     child: _buildLoginCard(),
                   ),
                 ),
@@ -168,6 +180,10 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+
+  // ============================================================
+  // LOGIN CARD
+  // ============================================================
 
   Widget _buildLoginCard() {
     return Container(
@@ -202,15 +218,20 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 30),
 
+            // EMAIL LABEL
             const _FieldLabel('Email address'),
+
             const SizedBox(height: 8),
 
+            // EMAIL FIELD
             TextFormField(
               controller: _emailController,
               enabled: !_isSubmitting,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.email],
+              autofillHints: const [
+                AutofillHints.email,
+              ],
               decoration: _inputDecoration(
                 hint: 'you@example.com',
                 prefixIcon: Icons.mail_outline_rounded,
@@ -222,8 +243,9 @@ class _LoginPageState extends State<LoginPage> {
                   return 'Please enter your email';
                 }
 
-                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                    .hasMatch(email)) {
+                if (!RegExp(
+                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                ).hasMatch(email)) {
                   return 'Enter a valid email address';
                 }
 
@@ -233,15 +255,20 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 20),
 
+            // PASSWORD LABEL
             const _FieldLabel('Password'),
+
             const SizedBox(height: 8),
 
+            // PASSWORD FIELD
             TextFormField(
               controller: _passwordController,
               enabled: !_isSubmitting,
               obscureText: !_passwordVisible,
               textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.password],
+              autofillHints: const [
+                AutofillHints.password,
+              ],
               onFieldSubmitted: (_) => _submitLogin(),
               decoration: _inputDecoration(
                 hint: 'Enter your password',
@@ -277,7 +304,11 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
-            // Sign In Button with Circular Loading Spinner
+            // ==================================================
+            // LOGIN BUTTON WITH ANIMATED LOADING
+            // Same button style as SignUpPage
+            // ==================================================
+
             SizedBox(
               height: 54,
               child: ElevatedButton(
@@ -295,25 +326,36 @@ class _LoginPageState extends State<LoginPage> {
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? const Row(
                           key: ValueKey('login_loading'),
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
+                            SizedBox(width: 10),
+                            Text(
+                              'Logging in...',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         )
                       : const Row(
                           key: ValueKey('login_button'),
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Sign in',
+                              'Log In',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -330,10 +372,13 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 24),
 
+            // DIVIDER
             const Row(
               children: [
                 Expanded(
-                  child: Divider(color: Color(0xFFE7EBF1)),
+                  child: Divider(
+                    color: Color(0xFFE7EBF1),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14),
@@ -348,20 +393,27 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 Expanded(
-                  child: Divider(color: Color(0xFFE7EBF1)),
+                  child: Divider(
+                    color: Color(0xFFE7EBF1),
+                  ),
                 ),
               ],
             ),
 
             const SizedBox(height: 18),
 
+            // GOOGLE LOGIN BUTTON
             SizedBox(
               height: 52,
               child: OutlinedButton(
-                onPressed: _isSubmitting ? null : widget.onGoogleLogin,
+                onPressed: _isSubmitting
+                    ? null
+                    : widget.onGoogleLogin,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _navy,
-                  side: const BorderSide(color: Color(0xFFE1E6EF)),
+                  side: const BorderSide(
+                    color: Color(0xFFE1E6EF),
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -385,6 +437,7 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 26),
 
+            // SIGNUP LINK
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -415,9 +468,14 @@ class _LoginPageState extends State<LoginPage> {
             ),
 
             const SizedBox(height: 18),
-            const Divider(color: Color(0xFFE7EBF1)),
+
+            const Divider(
+              color: Color(0xFFE7EBF1),
+            ),
+
             const SizedBox(height: 14),
 
+            // MERCHANT REGISTRATION LINK
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -453,6 +511,10 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+
+  // ============================================================
+  // INPUT DECORATION
+  // ============================================================
 
   InputDecoration _inputDecoration({
     required String hint,
@@ -513,6 +575,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
+// ============================================================
+// FIELD LABEL
+// ============================================================
+
 class _FieldLabel extends StatelessWidget {
   const _FieldLabel(this.text);
 
@@ -530,6 +596,10 @@ class _FieldLabel extends StatelessWidget {
     );
   }
 }
+
+// ============================================================
+// GOOGLE MARK
+// ============================================================
 
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
@@ -553,8 +623,14 @@ class _GoogleMark extends StatelessWidget {
   }
 }
 
+// ============================================================
+// DECORATIVE CIRCLE
+// ============================================================
+
 class _DecorativeCircle extends StatelessWidget {
-  const _DecorativeCircle({required this.size});
+  const _DecorativeCircle({
+    required this.size,
+  });
 
   final double size;
 

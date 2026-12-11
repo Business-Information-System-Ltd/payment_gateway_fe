@@ -105,14 +105,12 @@ class SettingsProfilePage extends ConsumerWidget {
           final String phone =
               customer['phone']?.toString() ?? '';
 
-          final String address =
-              customer['address']?.toString() ?? '';
+          
 
           final String username =
               customer['username']?.toString() ?? '';
 
-          final String customerId =
-              customer['id']?.toString() ?? '';
+          
 
           final String initial =
               name.isNotEmpty ? name[0].toUpperCase() : '?';
@@ -238,12 +236,7 @@ class SettingsProfilePage extends ConsumerWidget {
                         child: Column(
                           children: [
 
-                            _ProfileInfoTile(
-                              icon: Icons.badge_outlined,
-                              label: 'Customer ID',
-                              value: customerId,
-                            ),
-
+                           
                             const Divider(height: 28),
 
                             _ProfileInfoTile(
@@ -278,11 +271,7 @@ class SettingsProfilePage extends ConsumerWidget {
 
                             const Divider(height: 28),
 
-                            _ProfileInfoTile(
-                              icon: Icons.location_on_outlined,
-                              label: 'Address',
-                              value: address,
-                            ),
+                            
                           ],
                         ),
                       ),

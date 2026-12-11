@@ -1,353 +1,208 @@
-
-/*
-===============================================================================
-BizSoft Frontend Framework
-===============================================================================
-
-File Name    : bs_user_menu.dart
-Purpose      : Header current customer menu widget.
-Company      : BizSoft Systems
-Created By   : BizSoft Frontend Framework Team
-
-Notes:
-- Displays the currently authenticated customer.
-- Customer information comes from Customer Auth Storage.
-- Does not use mock user information.
-- Displays the first letter of customer name inside CircleAvatar.
-- Supports customer logout.
-
-===============================================================================
-*/
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth/bs_customer_auth_provider.dart';
 import '../../core/footer/bs_footer_message_provider.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/controller/merchant_profile_provider.dart';
 
 class BsUserMenu extends ConsumerWidget {
-  const BsUserMenu({
-    super.key,
-  });
+  const BsUserMenu({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    // ============================================================
-    // CURRENT LOGGED-IN CUSTOMER
-    // ============================================================
+  Widget build(BuildContext context, WidgetRef ref) {
+    final merchant = ref.watch(merchantProfileProvider);
+
+    if (merchant != null) {
+      return _buildMerchantMenu(context, ref, merchant);
+    }
 
     final customerAsync = ref.watch(customerProfileProvider);
 
     return customerAsync.when(
-      // ==========================================================
-      // LOADING
-      // ==========================================================
-
-      loading: () {
-        return const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8),
-          child: SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-            ),
-          ),
-        );
-      },
-
-      // ==========================================================
-      // ERROR
-      // ==========================================================
-
-      error: (error, stackTrace) {
-        return const Text('Guest');
-      },
-
-      // ==========================================================
-      // DATA
-      // ==========================================================
-
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      error: (error, stackTrace) => const Text('Guest'),
       data: (customer) {
-        if (customer == null) {
-          return const SizedBox.shrink();
-        }
+        if (customer == null) return const SizedBox.shrink();
 
-        // --------------------------------------------------------
-        // CUSTOMER INFORMATION
-        // --------------------------------------------------------
+        final name = customer['name']?.toString().trim();
+        final customerName = name != null && name.isNotEmpty ? name : 'Customer';
+        final email = customer['email']?.toString() ?? '';
+        final phone = customer['phone']?.toString() ?? '';
+        final initial = customerName[0].toUpperCase();
 
-        final String customerName =
-            customer['name']?.toString().trim().isNotEmpty == true
-                ? customer['name'].toString().trim()
-                : 'Customer';
+        return _buildMenuButton(
+          context: context,
+          name: customerName,
+          email: email,
+          phone: phone,
+          initial: initial,
+          onProfile: () => context.go('/customer/profile'),
+          onSignOut: () async {
+            try {
+              await ref.read(customerAuthProvider).logout();
 
-        final String customerEmail =
-            customer['email']?.toString() ?? '';
+              if (!context.mounted) return;
 
-        final String customerPhone =
-            customer['phone']?.toString() ?? '';
+              ref.invalidate(customerProfileProvider);
+              context.go('/login');
+            } catch (error) {
+              if (!context.mounted) return;
 
-        // --------------------------------------------------------
-        // CUSTOMER AVATAR FIRST LETTER
-        // --------------------------------------------------------
-
-        final String avatarLetter =
-            customerName.isNotEmpty
-                ? customerName[0].toUpperCase()
-                : '?';
-
-        return PopupMenuButton<String>(
-          tooltip: 'User menu',
-          offset: const Offset(0, 44),
-
-          // ======================================================
-          // MENU SELECTED
-          // ======================================================
-
-          onSelected: (value) {
-            ref
-                .read(bsFooterMessageProvider.notifier)
-                .showInfo('$value selected');
-
-            if (value == 'Profile') {
-              context.go('/customer/profile');
-              
-
-              // TODO: Navigate to customer profile page.
-              // context.go('/profile');
-            }
-
-            if (value == 'Change Password') {
-              // TODO: Navigate to change password page.
-            }
-
-            if (value == 'Preferences') {
-              // TODO: Navigate to preferences page.
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Sign out failed: $error')),
+              );
             }
           },
-
-          // ======================================================
-          // MENU ITEMS
-          // ======================================================
-
-          itemBuilder: (context) => [
-
-            // ----------------------------------------------------
-            // CURRENT CUSTOMER INFORMATION
-            // ----------------------------------------------------
-
-            PopupMenuItem<String>(
-              enabled: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-                  Text(
-                    customerName,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall,
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  Text(
-                    customerEmail,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall,
-                  ),
-
-                  if (customerPhone.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      customerPhone,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            const PopupMenuDivider(),
-
-            // ----------------------------------------------------
-            // PROFILE
-            // ----------------------------------------------------
-
-            const PopupMenuItem<String>(
-              value: 'Profile',
-              child: Row(
-                children: [
-                  Icon(Icons.person_outline, size: 20),
-                  SizedBox(width: 10),
-                  Text('Profile'),
-                ],
-              ),
-            ),
-
-            // ----------------------------------------------------
-            // CHANGE PASSWORD
-            // ----------------------------------------------------
-
-            const PopupMenuItem<String>(
-              value: 'Change Password',
-              child: Row(
-                children: [
-                  Icon(Icons.lock_outline, size: 20),
-                  SizedBox(width: 10),
-                  Text('Change Password'),
-                ],
-              ),
-            ),
-
-            // ----------------------------------------------------
-            // PREFERENCES
-            // ----------------------------------------------------
-
-            const PopupMenuItem<String>(
-              value: 'Preferences',
-              child: Row(
-                children: [
-                  Icon(Icons.settings_outlined, size: 20),
-                  SizedBox(width: 10),
-                  Text('Preferences'),
-                ],
-              ),
-            ),
-
-            const PopupMenuDivider(),
-
-            // ----------------------------------------------------
-            // SIGN OUT
-            // ----------------------------------------------------
-
-            PopupMenuItem<String>(
-              enabled: true,
-              child: TextButton.icon(
-                icon: const Icon(
-                  Icons.logout,
-                  color: Colors.red,
-                ),
-                label: const Text(
-                  'Sign Out',
-                  style: TextStyle(
-                    color: Colors.red,
-                  ),
-                ),
-                onPressed: () async {
-
-                  // Close popup menu.
-                  Navigator.of(context).pop();
-
-                  try {
-                    // CUSTOMER AUTH CONTROLLER
-                    final authController =
-                        ref.read(customerAuthProvider);
-
-                    // LOGOUT
-                    await authController.logout();
-
-                    if (!context.mounted) {
-                      return;
-                    }
-
-                    // REFRESH CUSTOMER PROFILE
-                    ref.invalidate(customerProfileProvider);
-
-                    // NAVIGATE TO LOGIN
-                    context.go('/login');
-
-                  } catch (e) {
-                    if (!context.mounted) {
-                      return;
-                    }
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Logout failed: $e',
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                  }
-                },
-              ),
-            ),
-          ],
-
-          // ======================================================
-          // USER MENU BUTTON
-          // ======================================================
-
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: 4,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-
-                // ------------------------------------------------
-                // CUSTOMER CIRCLE AVATAR
-                // ------------------------------------------------
-
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: Colors.blue,
-                  child: Text(
-                    avatarLetter,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // ------------------------------------------------
-                // CUSTOMER NAME
-                // ------------------------------------------------
-
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 150,
-                  ),
-                  child: Text(
-                    customerName,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(width: 2),
-
-                // ------------------------------------------------
-                // DROPDOWN ICON
-                // ------------------------------------------------
-
-                const Icon(
-                  Icons.keyboard_arrow_down,
-                  size: 18,
-                ),
-              ],
-            ),
-          ),
         );
       },
+    );
+  }
+
+  Widget _buildMerchantMenu(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> merchant,
+  ) {
+    final shopName = merchant['shop_name']?.toString().trim();
+    final name = shopName != null && shopName.isNotEmpty
+        ? shopName
+        : 'Merchant';
+    final email = merchant['email']?.toString() ?? '';
+    final phone = merchant['phone']?.toString() ?? '';
+
+    return _buildMenuButton(
+      context: context,
+      name: name,
+      email: email,
+      phone: phone,
+      initial: name[0].toUpperCase(),
+      onProfile: () => context.go('/merchant/profile'),
+      onSignOut: () {
+        ref.read(merchantProfileProvider.notifier).state = null;
+        ref.read(merchantTokenProvider.notifier).state = null;
+        context.go('/login');
+      },
+    );
+  }
+
+  Widget _buildMenuButton({
+    required BuildContext context,
+    required String name,
+    required String email,
+    required String phone,
+    required String initial,
+    required VoidCallback onProfile,
+    required VoidCallback onSignOut,
+  }) {
+    return PopupMenuButton<String>(
+      tooltip: 'User menu',
+      offset: const Offset(0, 44),
+      onSelected: (value) {
+        if (value == 'Profile') {
+          onProfile();
+        } else if (value == 'Sign Out') {
+          onSignOut();
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          enabled: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: Theme.of(context).textTheme.titleSmall),
+              if (email.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(email, style: Theme.of(context).textTheme.bodySmall),
+              ],
+              if (phone.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(phone, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
+        const PopupMenuItem<String>(
+          value: 'Profile',
+          child: Row(
+            children: [
+              Icon(Icons.person_outline, size: 20),
+              SizedBox(width: 10),
+              Text('Profile'),
+            ],
+          ),
+        ),
+        const PopupMenuItem<String>(
+          value: 'Change Password',
+          child: Row(
+            children: [
+              Icon(Icons.lock_outline, size: 20),
+              SizedBox(width: 10),
+              Text('Change Password'),
+            ],
+          ),
+        ),
+        const PopupMenuItem<String>(
+          value: 'Preferences',
+          child: Row(
+            children: [
+              Icon(Icons.settings_outlined, size: 20),
+              SizedBox(width: 10),
+              Text('Preferences'),
+            ],
+          ),
+        ),
+        const PopupMenuItem<String>(
+          value: 'Sign Out',
+          child: Row(
+            children: [
+              Icon(Icons.logout, size: 20, color: Colors.red),
+              SizedBox(width: 10),
+              Text('Sign Out', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: Colors.blue,
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Text(
+                name,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
+            const SizedBox(width: 2),
+            const Icon(Icons.keyboard_arrow_down, size: 18),
+          ],
+        ),
+      ),
     );
   }
 }
