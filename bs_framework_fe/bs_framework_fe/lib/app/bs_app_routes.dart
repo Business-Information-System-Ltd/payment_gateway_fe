@@ -11,6 +11,7 @@
 ===============================================================================
 */
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_dashboard_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -100,7 +101,11 @@ class BsAppRoutes {
             GoRoute(
               name: BsRouteNames.merchantProfile,
               path: '/merchant/profile',
-              builder: (context, state) => const MerchantProfilePage(),
+              builder: (context, state) => MerchantProfilePage(
+                apiService: MerchantApiService(
+                  baseUrl: 'http://127.0.0.1:8000',
+                ),
+              ),
             ),
             GoRoute(
               path: '/customer/profile',

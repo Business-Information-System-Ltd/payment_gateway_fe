@@ -21,9 +21,9 @@ class MerchantApiService {
   }
 
   Map<String, String> get _headers => const {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
 
   List<dynamic> _listFromResponse(dynamic decoded) {
     if (decoded is List) return decoded;
@@ -60,10 +60,7 @@ class MerchantApiService {
     final response = await http.post(
       _merchantUrl('login/'),
       headers: _headers,
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-      }),
+      body: jsonEncode({'email': email, 'password': password}),
     );
 
     if (response.statusCode == 200) {
@@ -83,19 +80,15 @@ class MerchantApiService {
 
   // GET /api/merchants/
   Future<List<MerchantDto>> fetchMerchants() async {
-    final response = await http.get(
-      _merchantUrl(),
-      headers: _headers,
-    );
+    final response = await http.get(_merchantUrl(), headers: _headers);
 
     if (response.statusCode == 200) {
       final decoded = jsonDecode(response.body);
 
       return _listFromResponse(decoded)
           .map(
-            (item) => MerchantDto.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
+            (item) =>
+                MerchantDto.fromJson(Map<String, dynamic>.from(item as Map)),
           )
           .toList();
     }
@@ -121,6 +114,26 @@ class MerchantApiService {
       'Failed to load merchant: '
       '${response.statusCode} ${response.body}',
     );
+  }
+
+  Future<Map<String, dynamic>> fetchMerchantProfile(int merchantId) async {
+    final response = await http.get(
+      _merchantUrl('$merchantId/'),
+      headers: _headers,
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Failed to refresh merchant: ${response.statusCode} ${response.body}',
+      );
+    }
+
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map) {
+      throw const FormatException('Unexpected merchant response.');
+    }
+
+    return Map<String, dynamic>.from(decoded);
   }
 
   // POST /api/merchants/

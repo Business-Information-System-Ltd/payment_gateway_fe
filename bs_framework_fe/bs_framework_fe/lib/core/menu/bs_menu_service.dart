@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/auth/bs_customer_auth_provider.dart';
-import '../../modules/common_setup/merchant/presentation/controller/merchant_profile_provider.dart';
 import 'bs_menu_item.dart';
 
 class BsMenuService {
   const BsMenuService();
 
-  List<BsMenuItem> getMenuItems({
-    required bool isMerchant,
-  }) {
+  List<BsMenuItem> getMenuItems({required bool isMerchant}) {
     final profileItem = isMerchant
         ? const BsMenuItem(
             title: 'Merchant Profile',
@@ -25,24 +20,28 @@ class BsMenuService {
             permissionCode: 'SETTINGS.VIEW',
           );
 
-    return <BsMenuItem>[
-      const BsMenuItem(
-        title: 'Dashboard',
-        routePath: '/',
-        icon: Icons.dashboard_outlined,
-        permissionCode: 'DASHBOARD.VIEW',
-      ),
-      const BsMenuItem(
-        title: 'Customer Dashboard',
-        routePath: '/customer/dashboard',
-        icon: Icons.people_alt_outlined,
-      ),
+    final dashboardItem = isMerchant
+        ? const BsMenuItem(
+            title: 'Merchant Dashboard',
+            routePath: '/merchant/dashboard',
+            icon: Icons.storefront_outlined,
+            permissionCode: 'DASHBOARD.VIEW',
+          )
+        : const BsMenuItem(
+            title: 'Customer Dashboard',
+            routePath: '/customer/dashboard',
+            icon: Icons.people_alt_outlined,
+            permissionCode: 'DASHBOARD.VIEW',
+          );
+
+    return [
+      dashboardItem,
       BsMenuItem(
         title: 'Settings',
         routePath: profileItem.routePath,
         icon: Icons.manage_accounts_outlined,
         permissionCode: 'SETTINGS.VIEW',
-        children: <BsMenuItem>[
+        children: [
           profileItem,
           const BsMenuItem(
             title: 'System Settings',
