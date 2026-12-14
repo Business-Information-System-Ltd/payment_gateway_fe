@@ -24,16 +24,27 @@ class BsMenuService {
         continue;
       }
 
-      switch (key) {
+       switch (key) {
         case 'dashboard':
-          result.add(
-            const BsMenuItem(
-              title: 'Dashboard',
-              routePath: '/',
-              icon: Icons.dashboard_outlined,
-              permissionCode: 'dashboard.view',
-            ),
-          );
+          if (normalizedRole == 'merchant') {
+            result.add(
+              const BsMenuItem(
+                title: 'Dashboard',
+                routePath: '/merchant/dashboard',
+                icon: Icons.dashboard_outlined,
+                permissionCode: 'dashboard.view',
+              ),
+            );
+          } else if (normalizedRole == 'customer') {
+            result.add(
+              const BsMenuItem(
+                title: 'Dashboard',
+                routePath: '/customer/dashboard',
+                icon: Icons.dashboard_outlined,
+                permissionCode: 'dashboard.view',
+              ),
+            );
+          }
           break;
 
         case 'customer_dashboard':

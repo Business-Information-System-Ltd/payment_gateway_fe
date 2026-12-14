@@ -76,8 +76,7 @@ class _MerchantLoginPageState extends ConsumerState<MerchantLoginPage> {
       ref.invalidate(bsPortalMeProvider);
 ref.invalidate(bsVisibleMenuItemsProvider);
 
-context.go('/dashboard');
-      context.goNamed(BsRouteNames.customerDashboard);
+context.goNamed(BsRouteNames.merchantDashboard);
     } catch (error) {
       if (!mounted) return;
 
