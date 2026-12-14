@@ -1,5 +1,4 @@
 
-
 import 'package:flutter/material.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -10,7 +9,7 @@ class SignUpPage extends StatefulWidget {
     this.onLogin,
   });
 
-  // Async callback: Wait until signup API completes.
+
   final Future<void> Function({
     required String name,
     required String email,
@@ -38,6 +37,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
   bool _passwordVisible = false;
   bool _confirmPasswordVisible = false;
+
   bool _isSubmitting = false;
 
   static const Color _navy = Color(0xFF142B52);
@@ -55,8 +55,7 @@ class _SignUpPageState extends State<SignUpPage> {
     super.dispose();
   }
 
-  // VALIDATION
-
+  
   String? _requiredValidator(String? value, String fieldName) {
     if (value == null || value.trim().isEmpty) {
       return '$fieldName is required';
@@ -72,6 +71,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
     if (!_formKey.currentState!.validate()) return;
 
+
     if (widget.onSignUp == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -86,6 +86,7 @@ class _SignUpPageState extends State<SignUpPage> {
     });
 
     try {
+
       await widget.onSignUp!(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
