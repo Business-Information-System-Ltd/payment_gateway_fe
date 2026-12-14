@@ -12,7 +12,9 @@
 */
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/customer_orders_page.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_dashboard_page.dart';
+import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_settlement_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -106,6 +108,15 @@ class BsAppRoutes {
                   baseUrl: 'http://127.0.0.1:8000',
                 ),
               ),
+            ),
+            GoRoute(
+              path: '/merchant/customer-orders',
+              builder: (context, state) => const CustomerOrderPage(),
+            ),
+            GoRoute(
+              name: BsRouteNames.merchantSettlement,
+              path: '/merchant/settlement',
+              builder: (context, state) => const SettlementPage(),
             ),
             GoRoute(
               path: '/customer/profile',
