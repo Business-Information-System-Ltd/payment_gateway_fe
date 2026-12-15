@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:bizsoft_frontend_framework/app/bs_route_names.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/presentation/page/merchant_registration_page.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/signup_page.dart';
@@ -40,8 +42,6 @@ class _LoginPageState extends State<LoginPage> {
   static const Color _blue = Color(0xFF3169D4);
   static const Color _muted = Color(0xFF76839A);
 
-  // DISPOSE
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -50,7 +50,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // LOGIN SUBMIT
-
   Future<void> _submitLogin() async {
     if (_isSubmitting) return;
 
@@ -71,16 +70,24 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
+      // Call login API through the parent callback.
       await widget.onLogin!.call(
         _emailController.text.trim(),
         _passwordController.text,
       );
+
+      if (!mounted) return;
+
+      // Navigate only after successful login.
+      context.goNamed(BsRouteNames.home);
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Login failed: $e'),
+          content: Text(
+            'Login failed: ${e.toString().replaceFirst('Exception: ', '')}',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -94,7 +101,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // SIGNUP NAVIGATION
-
   void _openSignUp() {
     if (_isSubmitting) return;
 
@@ -111,7 +117,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // MERCHANT REGISTRATION NAVIGATION
-
   void _openMerchantRegistration() {
     if (_isSubmitting) return;
 
@@ -131,8 +136,6 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-
-  // BUILD
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +184,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // LOGIN CARD
-
   Widget _buildLoginCard() {
     return Container(
       padding: const EdgeInsets.fromLTRB(30, 32, 30, 26),
@@ -215,7 +217,6 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 30),
 
-            // EMAIL LABEL
             const _FieldLabel('Email address'),
 
             const SizedBox(height: 8),
@@ -252,7 +253,6 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 20),
 
-            // PASSWORD LABEL
             const _FieldLabel('Password'),
 
             const SizedBox(height: 8),
@@ -301,9 +301,7 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 16),
 
-            // LOGIN BUTTON WITH ANIMATED LOADING
-            // Same button style as SignUpPage
-
+            // LOGIN BUTTON WITH LOADING
             SizedBox(
               height: 54,
               child: ElevatedButton(
@@ -508,7 +506,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // INPUT DECORATION
-
   InputDecoration _inputDecoration({
     required String hint,
     required IconData prefixIcon,
@@ -569,7 +566,6 @@ class _LoginPageState extends State<LoginPage> {
 }
 
 // FIELD LABEL
-
 class _FieldLabel extends StatelessWidget {
   const _FieldLabel(this.text);
 
@@ -589,7 +585,6 @@ class _FieldLabel extends StatelessWidget {
 }
 
 // GOOGLE MARK
-
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
 
@@ -613,7 +608,6 @@ class _GoogleMark extends StatelessWidget {
 }
 
 // DECORATIVE CIRCLE
-
 class _DecorativeCircle extends StatelessWidget {
   const _DecorativeCircle({
     required this.size,
