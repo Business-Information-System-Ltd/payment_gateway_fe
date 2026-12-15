@@ -195,4 +195,41 @@ class MerchantApiService {
       '${response.statusCode} ${response.body}',
     );
   }
+  Future<List<Map<String, dynamic>>> fetchCustomerOrders({
+  required String token,
+}) async {
+  final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  final url = Uri.parse('$normalizedBaseUrl/api/orders/');
+
+  final response = await http.get(
+    url,
+    headers: {
+      ..._headers,
+      'Authorization': 'Bearer $token',
+    },
+  );
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Failed to load orders: ${response.statusCode} ${response.body}',
+    );
+  }
+
+  final decoded = jsonDecode(response.body);
+  final List<dynamic> orders;
+
+  if (decoded is List) {
+    orders = decoded;
+  } else if (decoded is Map && decoded['results'] is List) {
+    orders = decoded['results'] as List<dynamic>;
+  } else if (decoded is Map && decoded['data'] is List) {
+    orders = decoded['data'] as List<dynamic>;
+  } else {
+    throw const FormatException('Unexpected orders response.');
+  }
+
+  return orders
+      .map((order) => Map<String, dynamic>.from(order as Map))
+      .toList();
+}
 }

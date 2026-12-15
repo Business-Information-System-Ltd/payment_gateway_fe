@@ -111,7 +111,11 @@ class BsAppRoutes {
             ),
             GoRoute(
               path: '/merchant/customer-orders',
-              builder: (context, state) => const CustomerOrderPage(),
+              builder: (context, state) => CustomerOrderPage(
+                apiService: MerchantApiService(
+                  baseUrl: 'http://127.0.0.1:8000',
+                ),
+              ),
             ),
             GoRoute(
               name: BsRouteNames.merchantSettlement,
