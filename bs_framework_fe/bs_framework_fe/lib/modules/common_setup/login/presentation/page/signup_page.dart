@@ -64,9 +64,7 @@ class _SignUpPageState extends State<SignUpPage> {
     return null;
   }
 
-  // ============================================================
   // SIGNUP SUBMIT
-  // ============================================================
 
   Future<void> _submit() async {
     if (_isSubmitting) return;
@@ -123,9 +121,7 @@ class _SignUpPageState extends State<SignUpPage> {
     }
   }
 
-  // ============================================================
   // LOGIN NAVIGATION
-  // ============================================================
 
   void _openLoginPage() {
     if (_isSubmitting) return;
@@ -138,9 +134,7 @@ class _SignUpPageState extends State<SignUpPage> {
     Navigator.of(context).pop();
   }
 
-  // ============================================================
   // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -186,9 +180,7 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 
-  // ============================================================
   // SIGNUP CARD
-  // ============================================================
 
   Widget _buildSignUpCard() {
     return Container(
@@ -386,9 +378,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
             const SizedBox(height: 22),
 
-            // ==================================================
             // CREATE ACCOUNT BUTTON WITH LOADING
-            // ==================================================
 
             SizedBox(
               height: 54,
@@ -554,9 +544,7 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 
-  // ============================================================
   // FIELD LABEL
-  // ============================================================
 
   Widget _buildLabel(String label) {
     return Padding(
@@ -572,9 +560,7 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 
-  // ============================================================
   // TEXT FIELD
-  // ============================================================
 
   Widget _buildTextField({
     required TextEditingController controller,
@@ -650,9 +636,7 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 }
 
-// ============================================================
 // GOOGLE MARK
-// ============================================================
 
 class _GoogleMark extends StatelessWidget {
   const _GoogleMark();
@@ -676,9 +660,7 @@ class _GoogleMark extends StatelessWidget {
   }
 }
 
-// ============================================================
 // DECORATIVE CIRCLE
-// ============================================================
 
 class _DecorativeCircle extends StatelessWidget {
   const _DecorativeCircle({

@@ -10,7 +10,6 @@ import '../presentation/page/signup_page.dart';
 import 'package:bizsoft_frontend_framework/core/auth/bs_portal_auth_provider.dart';
 // ============================================================================
 // CUSTOMER LOGIN ROUTE
-// ============================================================================
 
 class CustomerLoginRoute extends ConsumerStatefulWidget {
   const CustomerLoginRoute({
@@ -28,9 +27,7 @@ class _CustomerLoginRouteState
   bool _isLoggingIn = false;
   bool _isSigningUp = false;
 
-  // ==========================================================================
   // LOGIN
-  // ==========================================================================
 
   Future<void> _login(
     String email,
@@ -99,9 +96,7 @@ await ref.read(bsPortalAuthStorageProvider).saveLogin(
     }
   }
 
-  // ==========================================================================
   // SIGN UP
-  // ==========================================================================
 
   Future<void> _signup({
     required String name,
@@ -171,9 +166,7 @@ await ref.read(bsPortalAuthStorageProvider).saveLogin(
     }
   }
 
-  // ==========================================================================
   // OPEN SIGNUP PAGE
-  // ==========================================================================
 
   void _openSignup() {
     if (_isLoggingIn || _isSigningUp) return;
@@ -192,9 +185,7 @@ await ref.read(bsPortalAuthStorageProvider).saveLogin(
     );
   }
 
-  // ==========================================================================
   // CLEAN ERROR MESSAGE
-  // ==========================================================================
 
   String _cleanErrorMessage(Object error) {
     final message = error.toString();
@@ -206,9 +197,7 @@ await ref.read(bsPortalAuthStorageProvider).saveLogin(
     return message;
   }
 
-  // ==========================================================================
   // BUILD LOGIN PAGE
-  // ==========================================================================
 
   @override
   Widget build(BuildContext context) {
@@ -219,9 +208,7 @@ await ref.read(bsPortalAuthStorageProvider).saveLogin(
   }
 }
 
-// ============================================================================
 // CUSTOMER DASHBOARD PAGE
-// ============================================================================
 
 class CustomerLoginSuccessPage extends ConsumerWidget {
   const CustomerLoginSuccessPage({
@@ -454,9 +441,7 @@ class CustomerLoginSuccessPage extends ConsumerWidget {
   }
 }
 
-// ============================================================================
 // CUSTOMER INFORMATION ROW
-// ============================================================================
 
 class _CustomerInfoRow extends StatelessWidget {
   const _CustomerInfoRow({

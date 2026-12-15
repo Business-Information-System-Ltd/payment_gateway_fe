@@ -39,7 +39,7 @@ class BsMenuService {
             result.add(
               const BsMenuItem(
                 title: 'Dashboard',
-                routePath: '/customer/dashboard',
+                routePath: '/customer/product',
                 icon: Icons.dashboard_outlined,
                 permissionCode: 'dashboard.view',
               ),
@@ -47,7 +47,18 @@ class BsMenuService {
           }
           break;
 
-        
+        case 'customer_dashboard':
+          if (normalizedRole == 'customer') {
+            result.add(
+              const BsMenuItem(
+                title: 'Product List',
+                routePath: '/customer/dashboard',
+                icon: Icons.people_alt_outlined,
+                permissionCode: 'customer_dashboard.view',
+              ),
+            );
+          }
+          break;
 
         case 'customer_order':
           if (normalizedRole == 'merchant') {
@@ -61,7 +72,18 @@ class BsMenuService {
             );
           }
           break;
-
+        case 'product_list':
+          if (normalizedRole == 'customer') {
+            result.add(
+              const BsMenuItem(
+                title: 'Product List',
+                routePath: '/customer/product',
+                icon: Icons.shopping_cart_outlined,
+                permissionCode: 'product_list.view',
+              ),
+            );
+          }
+          break;
         case 'settlement':
           if (normalizedRole == 'merchant') {
             result.add(
