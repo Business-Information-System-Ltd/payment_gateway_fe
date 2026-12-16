@@ -104,7 +104,11 @@ class BsAppRoutes {
             GoRoute(
               name: BsRouteNames.merchantDashboard,
               path: '/merchant/dashboard',
-              builder: (context, state) => const MerchantDashboardPage(),
+              builder: (context, state) => MerchantDashboardPage(
+                apiService: MerchantApiService(
+                  baseUrl: 'http://127.0.0.1:8000',
+                ),
+              ),
             ),
             GoRoute(
               name: BsRouteNames.merchantProfile,
@@ -126,7 +130,11 @@ class BsAppRoutes {
             GoRoute(
               name: BsRouteNames.merchantSettlement,
               path: '/merchant/settlement',
-              builder: (context, state) => const SettlementPage(),
+              builder: (context, state) => SettlementPage(
+                apiService: MerchantApiService(
+                  baseUrl: 'http://127.0.0.1:8000',
+                ),
+              ),
             ),
             GoRoute(
               path: '/customer/profile',

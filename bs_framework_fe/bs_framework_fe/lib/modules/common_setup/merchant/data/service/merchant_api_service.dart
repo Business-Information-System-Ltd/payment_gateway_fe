@@ -232,4 +232,43 @@ class MerchantApiService {
       .map((order) => Map<String, dynamic>.from(order as Map))
       .toList();
 }
+
+Future<List<Map<String, dynamic>>> fetchSettlements({
+  required String token,
+}) async {
+  final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  final url = Uri.parse('$normalizedBaseUrl/api/settlements/');
+
+  final response = await http.get(
+    url,
+    headers: {
+      ..._headers,
+      'Authorization': 'Bearer $token',
+    },
+  );
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Failed to load settlements: '
+      '${response.statusCode} ${response.body}',
+    );
+  }
+
+  final decoded = jsonDecode(response.body);
+  final List<dynamic> settlements;
+
+  if (decoded is List) {
+    settlements = decoded;
+  } else if (decoded is Map && decoded['results'] is List) {
+    settlements = decoded['results'] as List<dynamic>;
+  } else if (decoded is Map && decoded['data'] is List) {
+    settlements = decoded['data'] as List<dynamic>;
+  } else {
+    throw const FormatException('Unexpected settlements response.');
+  }
+
+  return settlements
+      .map((item) => Map<String, dynamic>.from(item as Map))
+      .toList();
+}
 }
