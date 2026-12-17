@@ -79,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
 
       // Navigate only after successful login.
-      context.goNamed(BsRouteNames.home);
+    context.goNamed(BsRouteNames.customerDashboard);
     } catch (e) {
       if (!mounted) return;
 
