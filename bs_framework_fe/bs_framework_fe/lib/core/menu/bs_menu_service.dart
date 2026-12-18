@@ -17,14 +17,13 @@ class BsMenuService {
       if (menu is! Map) continue;
 
       final key = menu['key']?.toString().toLowerCase() ?? '';
-      final permission =
-          menu['permission']?.toString().toLowerCase() ?? '';
+      final permission = menu['permission']?.toString().toLowerCase() ?? '';
 
       if (permission.isEmpty || !permissions.contains(permission)) {
         continue;
       }
 
-       switch (key) {
+      switch (key) {
         case 'dashboard':
           if (normalizedRole == 'merchant') {
             result.add(
@@ -80,6 +79,18 @@ class BsMenuService {
                 routePath: '/customer/product',
                 icon: Icons.shopping_cart_outlined,
                 permissionCode: 'product_list.view',
+              ),
+            );
+          }
+          break;
+        case 'product':
+          if (normalizedRole == 'merchant') {
+            result.add(
+              const BsMenuItem(
+                title: 'Manage Products',
+                routePath: '/merchant/products',
+                icon: Icons.inventory_2_outlined,
+                permissionCode: 'product.manage',
               ),
             );
           }

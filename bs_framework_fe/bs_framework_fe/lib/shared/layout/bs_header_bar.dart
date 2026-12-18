@@ -17,6 +17,7 @@
 ===============================================================================
 */
 
+import 'package:bizsoft_frontend_framework/core/auth/bs_portal_auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,99 +30,104 @@ import '../header/bs_user_menu.dart';
 
 import '../theme/bs_theme_switcher.dart';
 
-class BsHeaderBar
-    extends ConsumerWidget {
-  const BsHeaderBar({
-    super.key,
-  });
+class BsHeaderBar extends ConsumerWidget {
+  const BsHeaderBar({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-    WidgetRef ref,
-  ) {
-    final theme =
-        Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final portalMeAsync = ref.watch(bsPortalMeProvider);
+
+    final merchantBusinessName = portalMeAsync.when(
+      data: (data) {
+        if (data is! Map) return null;
+
+        final user = data['user'];
+        if (user is! Map || user['role']?.toString() != 'merchant') {
+          return null;
+        }
+
+        final profile = user['profile'];
+        if (profile is! Map) return null;
+
+        final name = profile['business_name']?.toString().trim();
+        return name == null || name.isEmpty ? null : name;
+      },
+      loading: () => null,
+      error: (_, __) => null,
+    );
 
     return Material(
-      color:
-          theme.colorScheme.surface,
+      color: theme.colorScheme.surface,
 
       child: Container(
-        height:
-            BsAppTheme.headerHeight,
+        height: BsAppTheme.headerHeight,
 
-        padding:
-            const EdgeInsets.symmetric(
-          horizontal: 10,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
 
-        decoration:
-            BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color:
-                  theme.dividerColor,
-            ),
-          ),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: theme.dividerColor)),
         ),
 
         child: Row(
           children: [
             IconButton(
-              tooltip:
-                  'Expand or collapse menu',
+              tooltip: 'Expand or collapse menu',
 
-              icon:
-                  const Icon(
-                Icons.menu,
-                size: 22,
-              ),
+              icon: const Icon(Icons.menu, size: 22),
 
               onPressed: () {
-                ref
-                    .read(
-                      bsShellStateProvider
-                          .notifier,
-                    )
-                    .toggleSideMenu();
+                ref.read(bsShellStateProvider.notifier).toggleSideMenu();
               },
             ),
 
-            const SizedBox(
-              width: 6,
-            ),
+            const SizedBox(width: 6),
 
-            const Expanded(
-              child: Align(
-                alignment:
-                    Alignment.centerLeft,
-
-                
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 30),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: merchantBusinessName == null
+                      ? const SizedBox.shrink()
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.storefront_outlined,
+                              size: 20,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                merchantBusinessName,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
               ),
             ),
 
-            const SizedBox(
-              width: 8,
-            ),
+            const SizedBox(width: 8),
 
             const BsNotificationButton(),
 
-            const SizedBox(
-              width: 4,
-            ),
+            const SizedBox(width: 4),
 
             const BsHelpButton(),
 
-            const SizedBox(
-              width: 4,
-            ),
+            const SizedBox(width: 4),
 
             const BsThemeSwitcher(),
 
-            const SizedBox(
-              width: 8,
-            ),
+            const SizedBox(width: 8),
 
             const BsUserMenu(),
           ],
