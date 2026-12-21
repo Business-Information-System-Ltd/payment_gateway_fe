@@ -77,12 +77,13 @@
 // }
 
 
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../shared/buttons/bs_action_button.dart';
+
+
+
+import 'package:flutter/material.dart';
+
 import '../shared/layout/bs_page.dart';
-import '../shared/layout/bs_section_card.dart';
 import '../shared/layout/bs_toolbar.dart';
 
 class SampleHomePage extends StatelessWidget {
@@ -92,42 +93,9 @@ class SampleHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BsPage(
       title: '',
-
       toolbar: BsToolbar(
-        children: [
-          // BsActionButton(
-          //   label: 'Master List',
-          //   icon: Icons.table_rows,
-          //   onPressed: () => context.go('/sample/master-list'),
-          // ),
-          // BsActionButton(
-          //   label: 'Master Form',
-          //   icon: Icons.edit_note,
-          //   onPressed: () => context.go('/sample/master-form'),
-          // ),
-          // BsActionButton(
-          //   label: 'Lookup',
-          //   icon: Icons.search,
-          //   onPressed: () => context.go('/sample/lookup'),
-          // ),
-          // BsActionButton(
-          //   label: 'Report',
-          //   icon: Icons.assessment,
-          //   onPressed: () => context.go('/sample/report'),
-          // ),
-          // BsActionButton(
-          //   label: 'Material Widgets',
-          //   icon: Icons.widgets,
-          //   onPressed: () => context.go('/sample/material-widgets'),
-          // ),
-          // BsActionButton(
-          //   label: 'Branches',
-          //   icon: Icons.account_tree,
-          //   onPressed: () => context.go('/common/branches'),
-          // ),
-        ],
+        children: const [],
       ),
-
       body: const CustomerDashboardContent(),
     );
   }
@@ -142,121 +110,108 @@ class CustomerDashboardContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // WELCOME SECTION
-          const BsSectionCard(
-            title: 'Welcome Back!',
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 27,
-                    backgroundColor: Color(0xFFE8F0FF),
-                    child: Icon(
-                      Icons.person_outline,
-                      size: 30,
-                      color: Color(0xFF0D6EFD),
-                    ),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Hello, Customer!',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF172B4D),
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Discover products and manage your purchases.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
-          const SizedBox(height: 20),
+          // ==================================
+          // FIXED DASHBOARD TITLE
+          // ==================================
 
-          // SUMMARY SECTION
           const Text(
             'Dashboard Overview',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Color(0xFF172B4D),
             ),
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 24),
+
+          // ==================================
+          // FIXED SUMMARY CARDS
+          // ==================================
 
           LayoutBuilder(
             builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 1000
-                  ? 4
-                  : constraints.maxWidth >= 550
-                      ? 2
-                      : 1;
+              const double cardWidth = 230;
+              const double spacing = 16;
 
-              return GridView.count(
-                crossAxisCount: columns,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: columns == 1 ? 3.5 : 2.0,
-                children: const [
-                  DashboardSummaryCard(
-                    title: 'Total Orders',
-                    value: '12',
-                    icon: Icons.shopping_bag_outlined,
-                    color: Color(0xFF0D6EFD),
+              const double minRowWidth =
+                  (cardWidth * 4) + (spacing * 3);
+
+              final double rowWidth =
+                  constraints.maxWidth > minRowWidth
+                      ? constraints.maxWidth
+                      : minRowWidth;
+
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: rowWidth,
+                  height: 105,
+                  child: Row(
+                    children: const [
+
+                      Expanded(
+                        child: DashboardSummaryCard(
+                          title: 'Total Orders',
+                          value: '12',
+                          icon: Icons.shopping_bag_outlined,
+                          color: Color(0xFF0D6EFD),
+                        ),
+                      ),
+
+                      SizedBox(width: spacing),
+
+                      Expanded(
+                        child: DashboardSummaryCard(
+                          title: 'Total Spent',
+                          value: 'MMK 450,000',
+                          icon: Icons.account_balance_wallet_outlined,
+                          color: Color(0xFF16A36A),
+                        ),
+                      ),
+
+                      SizedBox(width: spacing),
+
+                      Expanded(
+                        child: DashboardSummaryCard(
+                          title: 'Cart Items',
+                          value: '5',
+                          icon: Icons.shopping_cart_outlined,
+                          color: Color(0xFFFF9800),
+                        ),
+                      ),
+
+                      SizedBox(width: spacing),
+
+                      Expanded(
+                        child: DashboardSummaryCard(
+                          title: 'Products',
+                          value: '24',
+                          icon: Icons.inventory_2_outlined,
+                          color: Color(0xFF8B5CF6),
+                        ),
+                      ),
+                    ],
                   ),
-                  DashboardSummaryCard(
-                    title: 'Total Spent',
-                    value: 'MMK 450,000',
-                    icon: Icons.account_balance_wallet_outlined,
-                    color: Color(0xFF16A36A),
-                  ),
-                  DashboardSummaryCard(
-                    title: 'Cart Items',
-                    value: '5',
-                    icon: Icons.shopping_cart_outlined,
-                    color: Color(0xFFFF9800),
-                  ),
-                  DashboardSummaryCard(
-                    title: 'Products',
-                    value: '24',
-                    icon: Icons.inventory_2_outlined,
-                    color: Color(0xFF8B5CF6),
-                  ),
-                ],
+                ),
               );
             },
           ),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: 24),
 
-          // RECENT ORDERS
-          const BsSectionCard(
-            title: 'Recent Orders',
-            child: RecentOrdersTable(),
+          // ==================================
+          // RECENT ORDERS SCROLLABLE AREA
+          // ==================================
+
+          const Expanded(
+            child: RecentOrdersSection(),
           ),
         ],
       ),
@@ -264,9 +219,7 @@ class CustomerDashboardContent extends StatelessWidget {
   }
 }
 
-// ==========================================
-// DASHBOARD SUMMARY CARD
-// ==========================================
+
 
 class DashboardSummaryCard extends StatelessWidget {
   final String title;
@@ -285,6 +238,8 @@ class DashboardSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
+      height: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -324,6 +279,8 @@ class DashboardSummaryCard extends StatelessWidget {
               children: [
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.grey,
                     fontSize: 12,
@@ -354,11 +311,25 @@ class DashboardSummaryCard extends StatelessWidget {
 }
 
 // ==========================================
-// RECENT ORDERS TABLE
+// RECENT ORDERS SECTION
 // ==========================================
 
-class RecentOrdersTable extends StatelessWidget {
-  const RecentOrdersTable({super.key});
+class RecentOrdersSection extends StatefulWidget {
+  const RecentOrdersSection({super.key});
+
+  @override
+  State<RecentOrdersSection> createState() =>
+      _RecentOrdersSectionState();
+}
+
+class _RecentOrdersSectionState
+    extends State<RecentOrdersSection> {
+
+  final ScrollController _horizontalController =
+      ScrollController();
+
+  final ScrollController _verticalController =
+      ScrollController();
 
   static const List<DashboardOrder> orders = [
     DashboardOrder(
@@ -382,43 +353,250 @@ class RecentOrdersTable extends StatelessWidget {
       amount: 'MMK 65,000',
       status: 'Processing',
     ),
+    DashboardOrder(
+      orderId: 'ORD-004',
+      productName: 'Bluetooth Speaker',
+      date: '15/12/2026',
+      amount: 'MMK 95,000',
+      status: 'Completed',
+    ),
+    DashboardOrder(
+      orderId: 'ORD-005',
+      productName: 'Leather Backpack',
+      date: '16/12/2026',
+      amount: 'MMK 75,000',
+      status: 'Pending',
+    ),
+    DashboardOrder(
+      orderId: 'ORD-006',
+      productName: 'Gaming Mouse',
+      date: '17/12/2026',
+      amount: 'MMK 45,000',
+      status: 'Completed',
+    ),
+    DashboardOrder(
+      orderId: 'ORD-007',
+      productName: 'Mechanical Keyboard',
+      date: '18/12/2026',
+      amount: 'MMK 95,000',
+      status: 'Processing',
+    ),
+    DashboardOrder(
+      orderId: 'ORD-008',
+      productName: 'Laptop Stand',
+      date: '19/12/2026',
+      amount: 'MMK 35,000',
+      status: 'Pending',
+    ),
+    DashboardOrder(
+      orderId: 'ORD-009',
+      productName: 'USB Hub',
+      date: '20/12/2026',
+      amount: 'MMK 25,000',
+      status: 'Completed',
+    ),
+    DashboardOrder(
+      orderId: 'ORD-010',
+      productName: 'Webcam',
+      date: '21/12/2026',
+      amount: 'MMK 65,000',
+      status: 'Processing',
+    ),
   ];
 
   @override
+  void dispose() {
+    _horizontalController.dispose();
+    _verticalController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        headingRowColor: WidgetStateProperty.all(
-          const Color(0xFFF4F7FB),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFE9EDF3),
         ),
-        columns: const [
-          DataColumn(label: Text('Order ID')),
-          DataColumn(label: Text('Product')),
-          DataColumn(label: Text('Date')),
-          DataColumn(label: Text('Amount')),
-          DataColumn(label: Text('Status')),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
         ],
-        rows: orders.map((order) {
-          return DataRow(
-            cells: [
-              DataCell(
-                Text(
-                  order.orderId,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+
+            // RECENT ORDERS TITLE
+            const Text(
+              'Recent Orders',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF172B4D),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            const Divider(
+              height: 1,
+              color: Color(0xFFE9EDF3),
+            ),
+
+            // ==================================
+            // VERTICAL + HORIZONTAL SCROLLBAR
+            // ==================================
+
+            Expanded(
+              child: Scrollbar(
+                controller: _verticalController,
+                thumbVisibility: true,
+                trackVisibility: true,
+                interactive: true,
+                scrollbarOrientation:
+                    ScrollbarOrientation.right,
+
+                child: SingleChildScrollView(
+                  controller: _verticalController,
+                  scrollDirection: Axis.vertical,
+
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+
+                      return Scrollbar(
+                        controller: _horizontalController,
+                        thumbVisibility: true,
+                        trackVisibility: true,
+                        interactive: true,
+                        scrollbarOrientation:
+                            ScrollbarOrientation.bottom,
+
+                        child: SingleChildScrollView(
+                          controller: _horizontalController,
+                          scrollDirection: Axis.horizontal,
+
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minWidth: constraints.maxWidth,
+                            ),
+
+                            child: DataTable(
+                              columnSpacing: 35,
+                              horizontalMargin: 16,
+                              headingRowHeight: 55,
+                              dataRowMinHeight: 58,
+                              dataRowMaxHeight: 65,
+
+                              headingRowColor:
+                                  WidgetStateProperty.all(
+                                const Color(0xFFF4F7FB),
+                              ),
+
+                              columns: const [
+                                DataColumn(
+                                  label: Text(
+                                    'Order ID',
+                                    style: TextStyle(
+                                      fontWeight:
+                                          FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+
+                                DataColumn(
+                                  label: Text(
+                                    'Product',
+                                    style: TextStyle(
+                                      fontWeight:
+                                          FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+
+                                DataColumn(
+                                  label: Text(
+                                    'Date',
+                                    style: TextStyle(
+                                      fontWeight:
+                                          FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+
+                                DataColumn(
+                                  label: Text(
+                                    'Amount',
+                                    style: TextStyle(
+                                      fontWeight:
+                                          FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+
+                                DataColumn(
+                                  label: Text(
+                                    'Status',
+                                    style: TextStyle(
+                                      fontWeight:
+                                          FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+
+                              rows: orders.map((order) {
+                                return DataRow(
+                                  cells: [
+                                    DataCell(
+                                      Text(order.orderId),
+                                    ),
+
+                                    DataCell(
+                                      Text(order.productName),
+                                    ),
+
+                                    DataCell(
+                                      Text(order.date),
+                                    ),
+
+                                    DataCell(
+                                      Text(
+                                        order.amount,
+                                        style: const TextStyle(
+                                          fontWeight:
+                                              FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+
+                                    DataCell(
+                                      OrderStatusBadge(
+                                        status: order.status,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-              DataCell(Text(order.productName)),
-              DataCell(Text(order.date)),
-              DataCell(Text(order.amount)),
-              DataCell(
-                OrderStatusBadge(status: order.status),
-              ),
-            ],
-          );
-        }).toList(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -464,9 +642,11 @@ class OrderStatusBadge extends StatelessWidget {
       case 'Completed':
         color = Colors.green;
         break;
+
       case 'Pending':
         color = Colors.orange;
         break;
+
       default:
         color = Colors.blue;
     }

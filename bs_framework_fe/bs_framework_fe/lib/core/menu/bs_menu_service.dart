@@ -83,18 +83,6 @@ class BsMenuService {
             );
           }
           break;
-        case 'product':
-          if (normalizedRole == 'merchant') {
-            result.add(
-              const BsMenuItem(
-                title: 'Manage Products',
-                routePath: '/merchant/products',
-                icon: Icons.inventory_2_outlined,
-                permissionCode: 'product.manage',
-              ),
-            );
-          }
-          break;
         case 'settlement':
           if (normalizedRole == 'merchant') {
             result.add(
@@ -107,7 +95,18 @@ class BsMenuService {
             );
           }
           break;
-
+        case 'product':
+  if (normalizedRole == 'merchant') {
+    result.add(
+      const BsMenuItem(
+        title: 'Products',
+        routePath: '/merchant/products',
+        icon: Icons.inventory_2_outlined,
+        permissionCode: 'product.view',
+      ),
+    );
+  }
+  break;
         case 'settings':
           final profileItem = normalizedRole == 'merchant'
               ? const BsMenuItem(

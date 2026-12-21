@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'customer_cart.dart';
+
 class CustomerDashboardPage extends StatefulWidget {
   const CustomerDashboardPage({super.key});
 
@@ -13,8 +15,6 @@ class _CustomerDashboardPageState
     extends State<CustomerDashboardPage> {
   String searchText = '';
   String selectedCategory = 'All';
-
-  final Map<int, int> cart = {};
 
   final List<DashboardProduct> products = [
     DashboardProduct(
@@ -124,16 +124,33 @@ class _CustomerDashboardPageState
     }).toList();
   }
 
+  // Add product to shared CustomerCart
   void addToCart(DashboardProduct product) {
-    if (product.stock <= 0) return;
+    if (product.stock <= 0) {
+      showMessage('This product is out of stock.');
+      return;
+    }
 
-    setState(() {
-      cart[product.id] = (cart[product.id] ?? 0) + 1;
-    });
+    final added = CustomerCart.instance.addProduct(
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      imageUrl: product.imageUrl,
+      price: product.price,
+      stock: product.stock,
+    );
 
+    if (added) {
+      showMessage('${product.name} added to cart.');
+    } else {
+      showMessage('Unable to add this product to cart.');
+    }
+  }
+
+  void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${product.name} added to cart'),
+        content: Text(message),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
@@ -141,7 +158,13 @@ class _CustomerDashboardPageState
   }
 
   String formatPrice(double price) {
-    return 'MMK ${price.toStringAsFixed(0)}';
+    final value = price.toStringAsFixed(0);
+    final formatted = value.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => ',',
+    );
+
+    return 'MMK $formatted';
   }
 
   String formatDate(DateTime date) {
@@ -156,47 +179,50 @@ class _CustomerDashboardPageState
       builder: (dialogContext) {
         return AlertDialog(
           title: Text(product.name),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Image.network(
-                product.imageUrl,
-                height: 160,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.image_not_supported, size: 60),
-              ),
-              const SizedBox(height: 12),
-              Text(product.description),
-              const SizedBox(height: 8),
-              Text(
-                formatPrice(product.price),
-                style: const TextStyle(
-                  fontSize: 18,
-                  color: Color(0xFF0D6EFD),
-                  fontWeight: FontWeight.bold,
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Image.network(
+                  product.imageUrl,
+                  height: 160,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.image_not_supported, size: 60),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text('Added Date: ${formatDate(product.addedDate)}'),
-              Text('Available Stock: ${product.stock}'),
-            ],
+                const SizedBox(height: 12),
+                Text(product.description),
+                const SizedBox(height: 8),
+                Text(
+                  formatPrice(product.price),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF0D6EFD),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text('Added Date: ${formatDate(product.addedDate)}'),
+                Text('Available Stock: ${product.stock}'),
+              ],
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Close'),
             ),
-            ElevatedButton(
+            ElevatedButton.icon(
               onPressed: product.stock <= 0
                   ? null
                   : () {
                       Navigator.pop(dialogContext);
                       addToCart(product);
                     },
-              child: const Text('Add to Cart'),
+              icon: const Icon(Icons.add_shopping_cart),
+              label: const Text('Add to Cart'),
             ),
           ],
         );
@@ -211,7 +237,6 @@ class _CustomerDashboardPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -280,7 +305,7 @@ class _CustomerDashboardPageState
                   ),
                 ),
                 items: categories.map((category) {
-                  return DropdownMenuItem(
+                  return DropdownMenuItem<String>(
                     value: category,
                     child: Text(category),
                   );
@@ -315,6 +340,33 @@ class _CustomerDashboardPageState
           ),
 
           const SizedBox(height: 20),
+
+          // Shared cart count
+          ValueListenableBuilder<List<CustomerCartItem>>(
+            valueListenable: CustomerCart.instance.items,
+            builder: (context, cartItems, child) {
+              final totalItems = CustomerCart.instance.totalItems;
+
+              return Row(
+                children: [
+                  const Icon(
+                    Icons.shopping_cart_outlined,
+                    color: Color(0xFF0D6EFD),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Cart Items: $totalItems',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
 
           // Product Grid
           LayoutBuilder(

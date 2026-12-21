@@ -10,6 +10,7 @@
 
 ===============================================================================
 */
+import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/cart_page.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/presentation/page/product_list.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/login/route/customer_login_route.dart';
 import 'package:bizsoft_frontend_framework/modules/common_setup/merchant/data/service/merchant_api_service.dart';
@@ -159,6 +160,11 @@ class BsAppRoutes {
               builder: (context, state) {
                 return const SampleHomePage();
               },
+            ),
+            GoRoute(
+              name: BsRouteNames.cartPage,
+              path: '/customer/cart',
+              builder: (context, state) => const CartPage(),
             ),
 
             /*
