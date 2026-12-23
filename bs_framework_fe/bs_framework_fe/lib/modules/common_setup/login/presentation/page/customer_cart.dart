@@ -1,6 +1,10 @@
 
 import 'package:flutter/foundation.dart';
 
+// ======================================
+// CUSTOMER CART ITEM MODEL
+// ======================================
+
 class CustomerCartItem {
   final int id;
   final String name;
@@ -21,12 +25,17 @@ class CustomerCartItem {
     this.quantity = 1,
   })  : assert(stock >= 0, 'Stock cannot be negative'),
         assert(price >= 0, 'Price cannot be negative'),
-        assert(quantity >= 1, 'Quantity must be at least 1');
-  
+        assert(quantity >= 1, 'Quantity must be at least 1'),
+        assert(quantity <= stock, 'Quantity cannot exceed stock');
+
   double get subtotal => price * quantity;
 
   bool get canIncrease => quantity < stock;
 }
+
+// ======================================
+// CUSTOMER CART
+// ======================================
 
 class CustomerCart {
   CustomerCart._();
@@ -35,6 +44,10 @@ class CustomerCart {
 
   final ValueNotifier<List<CustomerCartItem>> items =
       ValueNotifier<List<CustomerCartItem>>([]);
+
+  // ======================================
+  // CART SUMMARY
+  // ======================================
 
   // Total product quantity
   int get totalItems {
@@ -45,9 +58,7 @@ class CustomerCart {
   }
 
   // Number of different products
-  int get uniqueItems {
-    return items.value.length;
-  }
+  int get uniqueItems => items.value.length;
 
   // Total cart amount
   double get totalAmount {
@@ -63,7 +74,10 @@ class CustomerCart {
   // Check whether cart contains products
   bool get isNotEmpty => items.value.isNotEmpty;
 
-  // Add product to cart
+  // ======================================
+  // ADD PRODUCT
+  // ======================================
+
   bool addProduct({
     required int id,
     required String name,
@@ -72,7 +86,9 @@ class CustomerCart {
     required double price,
     required int stock,
   }) {
-    if (stock <= 0 || price < 0) return false;
+    if (stock <= 0 || price < 0) {
+      return false;
+    }
 
     final currentItems = List<CustomerCartItem>.from(items.value);
 
@@ -83,6 +99,7 @@ class CustomerCart {
     if (index >= 0) {
       final existingItem = currentItems[index];
 
+      // Prevent adding beyond available stock.
       if (existingItem.quantity >= stock) {
         return false;
       }
@@ -102,10 +119,14 @@ class CustomerCart {
     }
 
     items.value = currentItems;
+
     return true;
   }
 
-  // Increase product quantity
+  // ======================================
+  // INCREASE QUANTITY
+  // ======================================
+
   bool increaseQuantity(int id) {
     final currentItems = List<CustomerCartItem>.from(items.value);
 
@@ -113,21 +134,27 @@ class CustomerCart {
       (item) => item.id == id,
     );
 
-    if (index == -1) return false;
+    if (index == -1) {
+      return false;
+    }
 
     final item = currentItems[index];
 
-    if (item.quantity >= item.stock) {
+    if (!item.canIncrease) {
       return false;
     }
 
     item.quantity++;
 
     items.value = currentItems;
+
     return true;
   }
 
-  // Decrease product quantity
+  // ======================================
+  // DECREASE QUANTITY
+  // ======================================
+
   void decreaseQuantity(int id) {
     final currentItems = List<CustomerCartItem>.from(items.value);
 
@@ -135,7 +162,9 @@ class CustomerCart {
       (item) => item.id == id,
     );
 
-    if (index == -1) return;
+    if (index == -1) {
+      return;
+    }
 
     final item = currentItems[index];
 
@@ -148,7 +177,10 @@ class CustomerCart {
     items.value = currentItems;
   }
 
-  // Set product quantity
+  // ======================================
+  // UPDATE QUANTITY
+  // ======================================
+
   bool updateQuantity(int id, int quantity) {
     if (quantity <= 0) {
       removeProduct(id);
@@ -161,7 +193,9 @@ class CustomerCart {
       (item) => item.id == id,
     );
 
-    if (index == -1) return false;
+    if (index == -1) {
+      return false;
+    }
 
     final item = currentItems[index];
 
@@ -172,10 +206,14 @@ class CustomerCart {
     item.quantity = quantity;
 
     items.value = currentItems;
+
     return true;
   }
 
-  // Remove one product
+  // ======================================
+  // REMOVE PRODUCT
+  // ======================================
+
   void removeProduct(int id) {
     final currentItems = List<CustomerCartItem>.from(items.value);
 
@@ -186,12 +224,18 @@ class CustomerCart {
     items.value = currentItems;
   }
 
-  // Clear all cart products
+  // ======================================
+  // CLEAR CART
+  // ======================================
+
   void clearCart() {
     items.value = [];
   }
 
-  // Find product by ID
+  // ======================================
+  // FIND PRODUCT
+  // ======================================
+
   CustomerCartItem? getProduct(int id) {
     for (final item in items.value) {
       if (item.id == id) {
@@ -202,7 +246,10 @@ class CustomerCart {
     return null;
   }
 
-  // Check product exists
+  // ======================================
+  // CHECK PRODUCT EXISTS
+  // ======================================
+
   bool containsProduct(int id) {
     return items.value.any(
       (item) => item.id == id,

@@ -1,90 +1,7 @@
-/*
-===============================================================================
- BizSoft Frontend Framework
-===============================================================================
-
- File Name    : sample_home_page.dart
- Purpose      : sample home page.
- Company      : BizSoft Systems
- Created By   : BizSoft Frontend Framework Team
-
- Notes        :
- - This is a common framework widget or source file.
- - Do not add FAR, HR, Partner, or module-specific business logic here unless this file is inside a module folder.
- - Use Theme.of(context) to support future theme changes where UI styling is needed.
- - Business screens should use BizSoft reusable widgets instead of raw Flutter widgets.
-
-===============================================================================
-*/
-
-// import 'package:flutter/material.dart';
-// import 'package:go_router/go_router.dart';
-
-// import '../shared/buttons/bs_action_button.dart';
-// import '../shared/layout/bs_page.dart';
-// import '../shared/layout/bs_section_card.dart';
-// import '../shared/layout/bs_toolbar.dart';
-
-// class SampleHomePage extends StatelessWidget {
-//   const SampleHomePage({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return BsPage(
-//       title: 'BizSoft Frontend Framework',
-//       toolbar: BsToolbar(
-//         children: [
-//           BsActionButton(
-//             label: 'Master List',
-//             icon: Icons.table_rows,
-//             onPressed: () => context.go('/sample/master-list'),
-//           ),
-//           BsActionButton(
-//             label: 'Master Form',
-//             icon: Icons.edit_note,
-//             onPressed: () => context.go('/sample/master-form'),
-//           ),
-//           BsActionButton(
-//             label: 'Lookup',
-//             icon: Icons.search,
-//             onPressed: () => context.go('/sample/lookup'),
-//           ),
-//           BsActionButton(
-//             label: 'Report',
-//             icon: Icons.assessment,
-//             onPressed: () => context.go('/sample/report'),
-//           ),
-//           BsActionButton(
-//             label: 'Material Widgets',
-//             icon: Icons.widgets,
-//             onPressed: () => context.go('/sample/material-widgets'),
-//           ),
-//           BsActionButton(
-//             label: 'Branches',
-//             icon: Icons.account_tree,
-//             onPressed: () => context.go('/common/branches'),
-//           ),
-//         ],
-//       ),
-//       body: const BsSectionCard(
-//         title: 'Welcome',
-//         child: Text(
-//           'Use the menu and sample pages to learn how to build BizSoft screens with reusable Bs widgets.',
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
-
-
-
 
 import 'package:flutter/material.dart';
 
 import '../shared/layout/bs_page.dart';
-import '../shared/layout/bs_toolbar.dart';
 
 class SampleHomePage extends StatelessWidget {
   const SampleHomePage({super.key});
@@ -93,48 +10,40 @@ class SampleHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BsPage(
       title: '',
-      toolbar: BsToolbar(
-        children: const [],
-      ),
       body: const CustomerDashboardContent(),
     );
   }
 }
 
-// ==========================================
+// ======================================================
 // CUSTOMER DASHBOARD CONTENT
-// ==========================================
+// ======================================================
 
 class CustomerDashboardContent extends StatelessWidget {
   const CustomerDashboardContent({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-
-          // ==================================
-          // FIXED DASHBOARD TITLE
-          // ==================================
-
-          const Text(
+          Text(
             'Dashboard Overview',
-            style: TextStyle(
+            style: theme.textTheme.headlineSmall?.copyWith(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF172B4D),
+              color: colors.onSurface,
             ),
           ),
 
           const SizedBox(height: 24),
 
-          // ==================================
-          // FIXED SUMMARY CARDS
-          // ==================================
-
+          // SUMMARY CARDS
           LayoutBuilder(
             builder: (context, constraints) {
               const double cardWidth = 230;
@@ -155,7 +64,6 @@ class CustomerDashboardContent extends StatelessWidget {
                   height: 105,
                   child: Row(
                     children: const [
-
                       Expanded(
                         child: DashboardSummaryCard(
                           title: 'Total Orders',
@@ -164,9 +72,7 @@ class CustomerDashboardContent extends StatelessWidget {
                           color: Color(0xFF0D6EFD),
                         ),
                       ),
-
                       SizedBox(width: spacing),
-
                       Expanded(
                         child: DashboardSummaryCard(
                           title: 'Total Spent',
@@ -175,9 +81,7 @@ class CustomerDashboardContent extends StatelessWidget {
                           color: Color(0xFF16A36A),
                         ),
                       ),
-
                       SizedBox(width: spacing),
-
                       Expanded(
                         child: DashboardSummaryCard(
                           title: 'Cart Items',
@@ -186,9 +90,7 @@ class CustomerDashboardContent extends StatelessWidget {
                           color: Color(0xFFFF9800),
                         ),
                       ),
-
                       SizedBox(width: spacing),
-
                       Expanded(
                         child: DashboardSummaryCard(
                           title: 'Products',
@@ -206,10 +108,6 @@ class CustomerDashboardContent extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // ==================================
-          // RECENT ORDERS SCROLLABLE AREA
-          // ==================================
-
           const Expanded(
             child: RecentOrdersSection(),
           ),
@@ -219,7 +117,9 @@ class CustomerDashboardContent extends StatelessWidget {
   }
 }
 
-
+// ======================================================
+// DASHBOARD SUMMARY CARD
+// ======================================================
 
 class DashboardSummaryCard extends StatelessWidget {
   final String title;
@@ -237,21 +137,26 @@ class DashboardSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       width: double.infinity,
       height: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFFE9EDF3),
+          color: colors.outlineVariant,
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black12,
+            color: theme.brightness == Brightness.dark
+                ? Colors.black26
+                : Colors.black12,
             blurRadius: 5,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -260,7 +165,7 @@ class DashboardSummaryCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -281,9 +186,9 @@ class DashboardSummaryCard extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
 
@@ -294,10 +199,10 @@ class DashboardSummaryCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     value,
-                    style: const TextStyle(
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF172B4D),
+                      color: colors.onSurface,
                     ),
                   ),
                 ),
@@ -310,9 +215,9 @@ class DashboardSummaryCard extends StatelessWidget {
   }
 }
 
-// ==========================================
+// ======================================================
 // RECENT ORDERS SECTION
-// ==========================================
+// ======================================================
 
 class RecentOrdersSection extends StatefulWidget {
   const RecentOrdersSection({super.key});
@@ -324,7 +229,6 @@ class RecentOrdersSection extends StatefulWidget {
 
 class _RecentOrdersSectionState
     extends State<RecentOrdersSection> {
-
   final ScrollController _horizontalController =
       ScrollController();
 
@@ -413,48 +317,38 @@ class _RecentOrdersSectionState
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFFE9EDF3),
+          color: colors.outlineVariant,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 5,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-
-            // RECENT ORDERS TITLE
-            const Text(
+            Text(
               'Recent Orders',
-              style: TextStyle(
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF172B4D),
+                color: colors.onSurface,
               ),
             ),
 
             const SizedBox(height: 16),
 
-            const Divider(
+            Divider(
               height: 1,
-              color: Color(0xFFE9EDF3),
+              color: colors.outlineVariant,
             ),
-
-            // ==================================
-            // VERTICAL + HORIZONTAL SCROLLBAR
-            // ==================================
 
             Expanded(
               child: Scrollbar(
@@ -464,14 +358,11 @@ class _RecentOrdersSectionState
                 interactive: true,
                 scrollbarOrientation:
                     ScrollbarOrientation.right,
-
                 child: SingleChildScrollView(
                   controller: _verticalController,
                   scrollDirection: Axis.vertical,
-
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-
                       return Scrollbar(
                         controller: _horizontalController,
                         thumbVisibility: true,
@@ -479,16 +370,13 @@ class _RecentOrdersSectionState
                         interactive: true,
                         scrollbarOrientation:
                             ScrollbarOrientation.bottom,
-
                         child: SingleChildScrollView(
                           controller: _horizontalController,
                           scrollDirection: Axis.horizontal,
-
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
                               minWidth: constraints.maxWidth,
                             ),
-
                             child: DataTable(
                               columnSpacing: 35,
                               horizontalMargin: 16,
@@ -497,59 +385,41 @@ class _RecentOrdersSectionState
                               dataRowMaxHeight: 65,
 
                               headingRowColor:
-                                  WidgetStateProperty.all(
-                                const Color(0xFFF4F7FB),
+                                  WidgetStatePropertyAll(
+                                colors.surfaceContainerHighest,
+                              ),
+
+                              dataRowColor:
+                                  WidgetStatePropertyAll(
+                                colors.surface,
+                              ),
+
+                              headingTextStyle:
+                                  theme.textTheme.labelLarge?.copyWith(
+                                color: colors.onSurface,
+                                fontWeight: FontWeight.bold,
+                              ),
+
+                              dataTextStyle:
+                                  theme.textTheme.bodyMedium?.copyWith(
+                                color: colors.onSurface,
                               ),
 
                               columns: const [
                                 DataColumn(
-                                  label: Text(
-                                    'Order ID',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
-                                    ),
-                                  ),
+                                  label: Text('Order ID'),
                                 ),
-
                                 DataColumn(
-                                  label: Text(
-                                    'Product',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
-                                    ),
-                                  ),
+                                  label: Text('Product'),
                                 ),
-
                                 DataColumn(
-                                  label: Text(
-                                    'Date',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
-                                    ),
-                                  ),
+                                  label: Text('Date'),
                                 ),
-
                                 DataColumn(
-                                  label: Text(
-                                    'Amount',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
-                                    ),
-                                  ),
+                                  label: Text('Amount'),
                                 ),
-
                                 DataColumn(
-                                  label: Text(
-                                    'Status',
-                                    style: TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
-                                    ),
-                                  ),
+                                  label: Text('Status'),
                                 ),
                               ],
 
@@ -559,15 +429,12 @@ class _RecentOrdersSectionState
                                     DataCell(
                                       Text(order.orderId),
                                     ),
-
                                     DataCell(
                                       Text(order.productName),
                                     ),
-
                                     DataCell(
                                       Text(order.date),
                                     ),
-
                                     DataCell(
                                       Text(
                                         order.amount,
@@ -577,7 +444,6 @@ class _RecentOrdersSectionState
                                         ),
                                       ),
                                     ),
-
                                     DataCell(
                                       OrderStatusBadge(
                                         status: order.status,
@@ -602,9 +468,9 @@ class _RecentOrdersSectionState
   }
 }
 
-// ==========================================
+// ======================================================
 // ORDER MODEL
-// ==========================================
+// ======================================================
 
 class DashboardOrder {
   final String orderId;
@@ -622,9 +488,9 @@ class DashboardOrder {
   });
 }
 
-// ==========================================
+// ======================================================
 // ORDER STATUS BADGE
-// ==========================================
+// ======================================================
 
 class OrderStatusBadge extends StatelessWidget {
   final String status;
@@ -636,7 +502,9 @@ class OrderStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color;
+    final colors = Theme.of(context).colorScheme;
+
+    late final Color color;
 
     switch (status) {
       case 'Completed':
@@ -647,8 +515,12 @@ class OrderStatusBadge extends StatelessWidget {
         color = Colors.orange;
         break;
 
+      case 'Processing':
+        color = colors.primary;
+        break;
+
       default:
-        color = Colors.blue;
+        color = colors.onSurfaceVariant;
     }
 
     return Container(
@@ -657,7 +529,7 @@ class OrderStatusBadge extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

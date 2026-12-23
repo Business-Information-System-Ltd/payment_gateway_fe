@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'customer_cart.dart';
 
@@ -124,7 +125,6 @@ class _CustomerDashboardPageState
     }).toList();
   }
 
-  // Add product to shared CustomerCart
   void addToCart(DashboardProduct product) {
     if (product.stock <= 0) {
       showMessage('This product is out of stock.');
@@ -159,6 +159,7 @@ class _CustomerDashboardPageState
 
   String formatPrice(double price) {
     final value = price.toStringAsFixed(0);
+
     final formatted = value.replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => ',',
@@ -174,38 +175,65 @@ class _CustomerDashboardPageState
   }
 
   void showProductDetails(DashboardProduct product) {
+    final colors = Theme.of(context).colorScheme;
+
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(product.name),
+          backgroundColor: colors.surface,
+          title: Text(
+            product.name,
+            style: TextStyle(color: colors.onSurface),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.network(
-                  product.imageUrl,
-                  height: 160,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      const Icon(Icons.image_not_supported, size: 60),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.network(
+                    product.imageUrl,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) {
+                      return Container(
+                        height: 160,
+                        color: colors.surfaceContainerHighest,
+                        child: Icon(
+                          Icons.image_not_supported,
+                          size: 60,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 const SizedBox(height: 12),
-                Text(product.description),
+                Text(
+                  product.description,
+                  style: TextStyle(color: colors.onSurface),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   formatPrice(product.price),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
-                    color: Color(0xFF0D6EFD),
+                    color: colors.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text('Added Date: ${formatDate(product.addedDate)}'),
-                Text('Available Stock: ${product.stock}'),
+                Text(
+                  'Added Date: ${formatDate(product.addedDate)}',
+                  style: TextStyle(color: colors.onSurfaceVariant),
+                ),
+                Text(
+                  'Available Stock: ${product.stock}',
+                  style: TextStyle(color: colors.onSurfaceVariant),
+                ),
               ],
             ),
           ),
@@ -232,30 +260,90 @@ class _CustomerDashboardPageState
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Featured Products Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                'Featured Products',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF172B4D),
+              Flexible(
+                child: Text(
+                  'Featured Products',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colors.onSurface,
+                  ),
                 ),
               ),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    selectedCategory = 'All';
-                    searchText = '';
-                  });
-                },
-                child: const Text('View All'),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ValueListenableBuilder<List<CustomerCartItem>>(
+                    valueListenable: CustomerCart.instance.items,
+                    builder: (context, cartItems, child) {
+                      final totalItems =
+                          CustomerCart.instance.totalItems;
+
+                      return InkWell(
+                        onTap: () {
+                          context.go('/customer/cart');
+                        },
+                        borderRadius: BorderRadius.circular(20),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 6,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.shopping_cart_outlined,
+                                color: colors.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                width: 24,
+                                height: 24,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: colors.error,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  '$totalItems',
+                                  style: TextStyle(
+                                    color: colors.onError,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        selectedCategory = 'All';
+                        searchText = '';
+                      });
+                    },
+                    child: const Text('View All'),
+                  ),
+                ],
               ),
             ],
           ),
@@ -273,11 +361,18 @@ class _CustomerDashboardPageState
                     searchText = value;
                   });
                 },
+                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Search products...',
-                  prefixIcon: const Icon(Icons.search),
+                  hintStyle: TextStyle(
+                    color: colors.onSurfaceVariant,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: colors.onSurfaceVariant,
+                  ),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: colors.surfaceContainerHighest,
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: 12,
                     horizontal: 16,
@@ -285,16 +380,31 @@ class _CustomerDashboardPageState
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(
+                      color: colors.outlineVariant,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(
+                      color: colors.primary,
+                      width: 1.5,
+                    ),
                   ),
                 ),
               );
 
               final categoryDropdown =
                   DropdownButtonFormField<String>(
-                value: selectedCategory,
+                initialValue: selectedCategory,
+                dropdownColor: colors.surface,
+                style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: colors.surfaceContainerHighest,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
@@ -302,6 +412,19 @@ class _CustomerDashboardPageState
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(
+                      color: colors.outlineVariant,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(
+                      color: colors.primary,
+                      width: 1.5,
+                    ),
                   ),
                 ),
                 items: categories.map((category) {
@@ -339,33 +462,6 @@ class _CustomerDashboardPageState
             },
           ),
 
-          const SizedBox(height: 20),
-
-          // Shared cart count
-          ValueListenableBuilder<List<CustomerCartItem>>(
-            valueListenable: CustomerCart.instance.items,
-            builder: (context, cartItems, child) {
-              final totalItems = CustomerCart.instance.totalItems;
-
-              return Row(
-                children: [
-                  const Icon(
-                    Icons.shopping_cart_outlined,
-                    color: Color(0xFF0D6EFD),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Cart Items: $totalItems',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-
           const SizedBox(height: 16),
 
           // Product Grid
@@ -380,10 +476,15 @@ class _CustomerDashboardPageState
                           : 1;
 
               if (filteredProducts.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(30),
+                return Padding(
+                  padding: const EdgeInsets.all(30),
                   child: Center(
-                    child: Text('No products found.'),
+                    child: Text(
+                      'No products found.',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 );
               }
@@ -467,15 +568,25 @@ class DashboardProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     final isOutOfStock = product.stock <= 0;
 
+    final statusColor =
+        isOutOfStock ? colors.error : colors.tertiary;
+
     return Card(
-      color: Colors.white,
+      color: colors.surface,
       elevation: 2,
-      shadowColor: Colors.black12,
+      shadowColor: colors.shadow.withValues(alpha: 0.15),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: colors.outlineVariant,
+          width: 0.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -491,12 +602,12 @@ class DashboardProductCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) {
                     return Container(
-                      color: const Color(0xFFEDF1F5),
-                      child: const Center(
+                      color: colors.surfaceContainerHighest,
+                      child: Center(
                         child: Icon(
                           Icons.image_not_supported_outlined,
                           size: 45,
-                          color: Colors.grey,
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     );
@@ -512,13 +623,15 @@ class DashboardProductCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: isOutOfStock ? Colors.red : Colors.green,
+                    color: statusColor,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     isOutOfStock ? 'Out of Stock' : 'In Stock',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: isOutOfStock
+                          ? colors.onError
+                          : colors.onTertiary,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
@@ -536,9 +649,9 @@ class DashboardProductCard extends StatelessWidget {
                 children: [
                   Text(
                     product.category,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF0D6EFD),
+                      color: colors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -549,10 +662,9 @@ class DashboardProductCard extends StatelessWidget {
                     product.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF172B4D),
+                      color: colors.onSurface,
                     ),
                   ),
 
@@ -562,9 +674,8 @@ class DashboardProductCard extends StatelessWidget {
                     product.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
 
@@ -572,10 +683,9 @@ class DashboardProductCard extends StatelessWidget {
 
                   Text(
                     formattedPrice,
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0D6EFD),
+                      color: colors.primary,
                     ),
                   ),
 
@@ -583,18 +693,18 @@ class DashboardProductCard extends StatelessWidget {
 
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         size: 13,
-                        color: Colors.grey,
+                        color: colors.onSurfaceVariant,
                       ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           'Added: $formattedDate',
-                          style: const TextStyle(
+                          style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 11,
-                            color: Colors.grey,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -611,9 +721,9 @@ class DashboardProductCard extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: onViewDetails,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF0D6EFD),
-                              side: const BorderSide(
-                                color: Color(0xFF0D6EFD),
+                              foregroundColor: colors.primary,
+                              side: BorderSide(
+                                color: colors.primary,
                               ),
                               padding: EdgeInsets.zero,
                             ),
@@ -634,11 +744,12 @@ class DashboardProductCard extends StatelessWidget {
                             onPressed:
                                 isOutOfStock ? null : onAddToCart,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  const Color(0xFF0D6EFD),
-                              foregroundColor: Colors.white,
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
                               disabledBackgroundColor:
-                                  Colors.grey.shade300,
+                                  colors.surfaceContainerHighest,
+                              disabledForegroundColor:
+                                  colors.onSurfaceVariant,
                               padding: EdgeInsets.zero,
                               elevation: 0,
                             ),
