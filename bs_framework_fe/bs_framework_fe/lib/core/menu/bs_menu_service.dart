@@ -17,14 +17,13 @@ class BsMenuService {
       if (menu is! Map) continue;
 
       final key = menu['key']?.toString().toLowerCase() ?? '';
-      final permission =
-          menu['permission']?.toString().toLowerCase() ?? '';
+      final permission = menu['permission']?.toString().toLowerCase() ?? '';
 
       if (permission.isEmpty || !permissions.contains(permission)) {
         continue;
       }
 
-       switch (key) {
+      switch (key) {
         case 'dashboard':
           if (normalizedRole == 'merchant') {
             result.add(
@@ -84,19 +83,18 @@ class BsMenuService {
             );
           }
           break;
-        
-        case 'add_to_cart':
-        if (normalizedRole == 'customer') {
-        result.add(
-        const BsMenuItem(
-        title: 'Add To Cart',
-        routePath: '/customer/cart',
-        icon: Icons.add_shopping_cart_outlined,
-        permissionCode: 'add_to_cart.view',
-      ),
-    );
-  }
-  break;
+
+          case 'add_to_cart':
+          if (normalizedRole == 'customer') {
+            result.add(
+              const BsMenuItem(
+                title: 'Add to Cart',
+                routePath: '/customer/cart',
+                icon: Icons.shopping_cart_outlined,
+                permissionCode: 'add_to_cart.view',
+              ),
+            );
+          }
         case 'settlement':
           if (normalizedRole == 'merchant') {
             result.add(
@@ -109,7 +107,18 @@ class BsMenuService {
             );
           }
           break;
-
+        case 'product':
+  if (normalizedRole == 'merchant') {
+    result.add(
+      const BsMenuItem(
+        title: 'Products',
+        routePath: '/merchant/products',
+        icon: Icons.inventory_2_outlined,
+        permissionCode: 'product.view',
+      ),
+    );
+  }
+  break;
         case 'settings':
           final profileItem = normalizedRole == 'merchant'
               ? const BsMenuItem(

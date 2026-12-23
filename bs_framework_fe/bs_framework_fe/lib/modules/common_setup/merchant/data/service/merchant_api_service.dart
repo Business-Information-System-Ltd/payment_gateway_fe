@@ -271,4 +271,115 @@ Future<List<Map<String, dynamic>>> fetchSettlements({
       .map((item) => Map<String, dynamic>.from(item as Map))
       .toList();
 }
+
+Future<List<Map<String, dynamic>>> fetchProducts({
+  required String token,
+}) async {
+  final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  final response = await http.get(
+    Uri.parse('$normalizedBaseUrl/api/products/'),
+    headers: {
+      ..._headers,
+      'Authorization': 'Bearer $token',
+    },
+  );
+
+  if (response.statusCode != 200) {
+    throw Exception(
+      'Failed to load products: ${response.statusCode} ${response.body}',
+    );
+  }
+
+  final decoded = jsonDecode(response.body);
+  final List<dynamic> products;
+
+  if (decoded is List) {
+    products = decoded;
+  } else if (decoded is Map && decoded['results'] is List) {
+    products = decoded['results'] as List<dynamic>;
+  } else if (decoded is Map && decoded['data'] is List) {
+    products = decoded['data'] as List<dynamic>;
+  } else {
+    throw const FormatException('Unexpected products response.');
+  }
+
+  return products
+      .whereType<Map>()
+      .map((product) => Map<String, dynamic>.from(product))
+      .toList();
+}
+Future<Map<String, dynamic>> createProduct({
+  required String token,
+  required Map<String, dynamic> data,
+}) async {
+  final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  final response = await http.post(
+    Uri.parse('$normalizedBaseUrl/api/products/'),
+    headers: {
+      ..._headers,
+      'Authorization': 'Bearer $token',
+    },
+    body: jsonEncode(data),
+  );
+
+  if (response.statusCode == 200 || response.statusCode == 201) {
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    throw const FormatException('Unexpected product response.');
+  }
+
+  throw Exception(
+    'Failed to create product: ${response.statusCode} ${response.body}',
+  );
+}
+
+Future<Map<String, dynamic>> updateProduct({
+  required String token,
+  required int productId,
+  required Map<String, dynamic> data,
+}) async {
+  final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  final response = await http.patch(
+    Uri.parse('$normalizedBaseUrl/api/products/$productId/'),
+    headers: {
+      ..._headers,
+      'Authorization': 'Bearer $token',
+    },
+    body: jsonEncode(data),
+  );
+
+  if (response.statusCode == 200) {
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    throw const FormatException('Unexpected product response.');
+  }
+
+  throw Exception(
+    'Failed to update product: ${response.statusCode} ${response.body}',
+  );
+}
+
+Future<void> deleteProduct({
+  required String token,
+  required int productId,
+}) async {
+  final normalizedBaseUrl = baseUrl.replaceFirst(RegExp(r'/+$'), '');
+  final response = await http.delete(
+    Uri.parse('$normalizedBaseUrl/api/products/$productId/'),
+    headers: {
+      ..._headers,
+      'Authorization': 'Bearer $token',
+    },
+  );
+
+  if (response.statusCode == 200 ||
+      response.statusCode == 202 ||
+      response.statusCode == 204) {
+    return;
+  }
+
+  throw Exception(
+    'Failed to delete product: ${response.statusCode} ${response.body}',
+  );
+}
 }

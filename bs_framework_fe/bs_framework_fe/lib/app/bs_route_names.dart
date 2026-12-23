@@ -52,4 +52,5 @@ class BsRouteNames {
   static const productList = 'productList';
   static const productDetails = 'productDetails';
   static const cartPage = 'cartPage';
+  static const merchantProducts = 'merchantProducts';
   }

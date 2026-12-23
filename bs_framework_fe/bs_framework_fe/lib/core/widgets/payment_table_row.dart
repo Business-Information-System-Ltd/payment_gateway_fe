@@ -3,7 +3,7 @@
  BizSoft Frontend Framework
 ===============================================================================
 
- File Name    : app_text_field.dart
+ File Name    : payment_table_row.dart
  Purpose      : *   Provides a reusable text field with validation error display.
  Company      : BizSoft Systems
  Created By   : BizSoft Frontend Framework Team
