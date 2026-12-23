@@ -1,6 +1,8 @@
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'customer_cart.dart';
 
@@ -12,111 +14,153 @@ class CustomerDashboardPage extends StatefulWidget {
       _CustomerDashboardPageState();
 }
 
-class _CustomerDashboardPageState
-    extends State<CustomerDashboardPage> {
+class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
+  static const String baseUrl = 'http://127.0.0.1:8000';
+
+  final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+      sendTimeout: const Duration(seconds: 15),
+      headers: {'Accept': 'application/json'},
+    ),
+  );
+
   String searchText = '';
   String selectedCategory = 'All';
 
-  final List<DashboardProduct> products = [
-    DashboardProduct(
-      id: 1,
-      name: 'Wireless Headphones',
-      category: 'Electronics',
-      description: 'Premium sound quality wireless headphones.',
-      price: 85000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600',
-      addedDate: DateTime(2026, 12, 1),
-      stock: 15,
-    ),
-    DashboardProduct(
-      id: 2,
-      name: 'Smart Watch',
-      category: 'Electronics',
-      description: 'Modern smartwatch for everyday use.',
-      price: 120000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600',
-      addedDate: DateTime(2026, 12, 3),
-      stock: 8,
-    ),
-    DashboardProduct(
-      id: 3,
-      name: 'Running Shoes',
-      category: 'Fashion',
-      description: 'Comfortable shoes for daily activities.',
-      price: 65000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600',
-      addedDate: DateTime(2026, 12, 5),
-      stock: 20,
-    ),
-    DashboardProduct(
-      id: 4,
-      name: 'Leather Backpack',
-      category: 'Accessories',
-      description: 'Stylish backpack with spacious storage.',
-      price: 45000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600',
-      addedDate: DateTime(2026, 12, 7),
-      stock: 0,
-    ),
-    DashboardProduct(
-      id: 5,
-      name: 'Digital Camera',
-      category: 'Electronics',
-      description: 'Capture beautiful photos and videos.',
-      price: 350000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600',
-      addedDate: DateTime(2026, 12, 8),
-      stock: 5,
-    ),
-    DashboardProduct(
-      id: 6,
-      name: 'Sunglasses',
-      category: 'Fashion',
-      description: 'Classic design sunglasses.',
-      price: 30000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600',
-      addedDate: DateTime(2026, 12, 10),
-      stock: 12,
-    ),
-    DashboardProduct(
-      id: 7,
-      name: 'Bluetooth Speaker',
-      category: 'Electronics',
-      description: 'Portable speaker with clear sound.',
-      price: 55000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600',
-      addedDate: DateTime(2026, 12, 11),
-      stock: 10,
-    ),
-    DashboardProduct(
-      id: 8,
-      name: 'Sports Backpack',
-      category: 'Accessories',
-      description: 'Lightweight bag for travel and sports.',
-      price: 38000,
-      imageUrl:
-          'https://images.unsplash.com/photo-1622560480654-d96214fdc887?w=600',
-      addedDate: DateTime(2026, 12, 12),
-      stock: 6,
-    ),
-  ];
+  List<DashboardProduct> products = [];
 
-  List<String> get categories => [
-        'All',
-        ...products.map((product) => product.category).toSet(),
-      ];
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    loadProducts();
+  }
+
+  // ======================================
+  // LOAD PRODUCTS FROM DJANGO API
+  // ======================================
+
+  Future<void> loadProducts() async {
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final preferences = await SharedPreferences.getInstance();
+
+      // Same key used by CustomerAuthStorage.
+      final token = preferences.getString('customer_auth_token');
+
+      if (token == null || token.trim().isEmpty) {
+        throw Exception(
+          'Customer login token not found. Please login again.',
+        );
+      }
+
+      final response = await _dio.get(
+        '/api/products/',
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+
+      final responseData = response.data;
+
+      List<dynamic> productList;
+
+      if (responseData is List) {
+        productList = responseData;
+      } else if (responseData is Map &&
+          responseData['results'] is List) {
+        productList = responseData['results'] as List;
+      } else if (responseData is Map &&
+          responseData['data'] is List) {
+        productList = responseData['data'] as List;
+      } else {
+        throw Exception('Invalid product API response format.');
+      }
+
+      final loadedProducts = productList
+          .whereType<Map>()
+          .map(
+            (item) => DashboardProduct.fromJson(
+              Map<String, dynamic>.from(item),
+            ),
+          )
+          .where((product) => product.isActive)
+          .toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        products = loadedProducts;
+        isLoading = false;
+      });
+    } on DioException catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+        errorMessage = _getDioErrorMessage(error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+        errorMessage = error.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  String _getDioErrorMessage(DioException error) {
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout) {
+      return 'Connection timed out. Please try again.';
+    }
+
+    if (error.type == DioExceptionType.connectionError) {
+      return 'Cannot connect to Django server. '
+          'Please check your backend server and API URL.';
+    }
+
+    final statusCode = error.response?.statusCode;
+
+    if (statusCode == 401 || statusCode == 403) {
+      return 'Authentication failed or you do not have permission '
+          'to view these products. Please login again.';
+    }
+
+    if (statusCode != null) {
+      return 'Server error ($statusCode). Please try again.';
+    }
+
+    return error.message ?? 'Unable to load products.';
+  }
+
+  // ======================================
+  // SEARCH AND CATEGORY FILTER
+  // ======================================
+
+  List<String> get categories {
+    // Current Django ProductSerializer has no category field.
+    return ['All'];
+  }
 
   List<DashboardProduct> get filteredProducts {
     return products.where((product) {
-      final matchesCategory = selectedCategory == 'All' ||
-          product.category == selectedCategory;
+      final matchesCategory = selectedCategory == 'All';
 
       final matchesSearch =
           product.name.toLowerCase().contains(searchText.toLowerCase());
@@ -124,6 +168,10 @@ class _CustomerDashboardPageState
       return matchesCategory && matchesSearch;
     }).toList();
   }
+
+  // ======================================
+  // ADD TO CART
+  // ======================================
 
   void addToCart(DashboardProduct product) {
     if (product.stock <= 0) {
@@ -157,6 +205,10 @@ class _CustomerDashboardPageState
     );
   }
 
+  // ======================================
+  // FORMAT PRICE AND DATE
+  // ======================================
+
   String formatPrice(double price) {
     final value = price.toStringAsFixed(0);
 
@@ -173,6 +225,10 @@ class _CustomerDashboardPageState
         '${date.month.toString().padLeft(2, '0')}/'
         '${date.year}';
   }
+
+  // ======================================
+  // PRODUCT DETAILS
+  // ======================================
 
   void showProductDetails(DashboardProduct product) {
     final colors = Theme.of(context).colorScheme;
@@ -193,27 +249,26 @@ class _CustomerDashboardPageState
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    product.imageUrl,
-                    height: 160,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) {
-                      return Container(
-                        height: 160,
-                        color: colors.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.image_not_supported,
-                          size: 60,
-                          color: colors.onSurfaceVariant,
+                  child: product.imageUrl.isEmpty
+                      ? _imagePlaceholder(colors, height: 160)
+                      : Image.network(
+                          product.imageUrl,
+                          height: 160,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) {
+                            return _imagePlaceholder(
+                              colors,
+                              height: 160,
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  product.description,
+                  product.description.isEmpty
+                      ? 'No description available.'
+                      : product.description,
                   style: TextStyle(color: colors.onSurface),
                 ),
                 const SizedBox(height: 8),
@@ -258,6 +313,26 @@ class _CustomerDashboardPageState
     );
   }
 
+  Widget _imagePlaceholder(
+    ColorScheme colors, {
+    double height = 175,
+  }) {
+    return Container(
+      height: height,
+      width: double.infinity,
+      color: colors.surfaceContainerHighest,
+      child: Icon(
+        Icons.image_not_supported_outlined,
+        size: 45,
+        color: colors.onSurfaceVariant,
+      ),
+    );
+  }
+
+  // ======================================
+  // BUILD
+  // ======================================
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -268,12 +343,10 @@ class _CustomerDashboardPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Featured Products Header
+          // HEADER
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
                   'Featured Products',
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -282,75 +355,74 @@ class _CustomerDashboardPageState
                   ),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ValueListenableBuilder<List<CustomerCartItem>>(
-                    valueListenable: CustomerCart.instance.items,
-                    builder: (context, cartItems, child) {
-                      final totalItems =
-                          CustomerCart.instance.totalItems;
+              IconButton(
+                tooltip: 'Refresh Products',
+                onPressed: isLoading ? null : loadProducts,
+                icon: const Icon(Icons.refresh),
+              ),
+              ValueListenableBuilder<List<CustomerCartItem>>(
+                valueListenable: CustomerCart.instance.items,
+                builder: (context, cartItems, child) {
+                  final totalItems = CustomerCart.instance.totalItems;
 
-                      return InkWell(
-                        onTap: () {
-                          context.go('/customer/cart');
-                        },
-                        borderRadius: BorderRadius.circular(20),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.shopping_cart_outlined,
-                                color: colors.primary,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                width: 24,
-                                height: 24,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: colors.error,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Text(
-                                  '$totalItems',
-                                  style: TextStyle(
-                                    color: colors.onError,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
+                  return InkWell(
+                    onTap: () {
+                      context.go('/customer/cart');
                     },
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        selectedCategory = 'All';
-                        searchText = '';
-                      });
-                    },
-                    child: const Text('View All'),
-                  ),
-                ],
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.shopping_cart_outlined,
+                            color: colors.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: colors.error,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Text(
+                              '$totalItems',
+                              style: TextStyle(
+                                color: colors.onError,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: () {
+                  setState(() {
+                    selectedCategory = 'All';
+                    searchText = '';
+                  });
+                },
+                child: const Text('View All'),
               ),
             ],
           ),
 
           const SizedBox(height: 16),
 
-          // Search and Category Filter
+          // SEARCH AND CATEGORY FILTER
           LayoutBuilder(
             builder: (context, constraints) {
               final isMobile = constraints.maxWidth < 600;
@@ -397,8 +469,7 @@ class _CustomerDashboardPageState
                 ),
               );
 
-              final categoryDropdown =
-                  DropdownButtonFormField<String>(
+              final categoryDropdown = DropdownButtonFormField<String>(
                 initialValue: selectedCategory,
                 dropdownColor: colors.surface,
                 style: TextStyle(color: colors.onSurface),
@@ -417,13 +488,6 @@ class _CustomerDashboardPageState
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
                       color: colors.outlineVariant,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide(
-                      color: colors.primary,
-                      width: 1.5,
                     ),
                   ),
                 ),
@@ -464,56 +528,120 @@ class _CustomerDashboardPageState
 
           const SizedBox(height: 16),
 
-          // Product Grid
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 1200
-                  ? 4
-                  : constraints.maxWidth >= 800
-                      ? 3
-                      : constraints.maxWidth >= 500
-                          ? 2
-                          : 1;
+          // CATEGORY INFORMATION
+          if (products.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                'Category filtering will be available when the '
+                'backend Product model includes a category field.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
 
-              if (filteredProducts.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.all(30),
-                  child: Center(
-                    child: Text(
-                      'No products found.',
+          // LOADING
+          if (isLoading)
+            const Padding(
+              padding: EdgeInsets.all(50),
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            )
+
+          // ERROR
+          else if (errorMessage != null)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(30),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 45,
+                      color: colors.error,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: colors.error),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: loadProducts,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try Again'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+
+          // EMPTY
+          else if (filteredProducts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(40),
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 50,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      products.isEmpty
+                          ? 'No products available.'
+                          : 'No products found.',
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
-                  ),
-                );
-              }
-
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: filteredProducts.length,
-                gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: 18,
-                  mainAxisSpacing: 18,
-                  mainAxisExtent: 390,
+                  ],
                 ),
-                itemBuilder: (context, index) {
-                  final product = filteredProducts[index];
+              ),
+            )
 
-                  return DashboardProductCard(
-                    product: product,
-                    formattedPrice: formatPrice(product.price),
-                    formattedDate: formatDate(product.addedDate),
-                    onAddToCart: () => addToCart(product),
-                    onViewDetails: () => showProductDetails(product),
-                  );
-                },
-              );
-            },
-          ),
+          // PRODUCT GRID
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 1200
+                    ? 4
+                    : constraints.maxWidth >= 800
+                        ? 3
+                        : constraints.maxWidth >= 500
+                            ? 2
+                            : 1;
+
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: filteredProducts.length,
+                  gridDelegate:
+                      SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 18,
+                    mainAxisSpacing: 18,
+                    mainAxisExtent: 390,
+                  ),
+                  itemBuilder: (context, index) {
+                    final product = filteredProducts[index];
+
+                    return DashboardProductCard(
+                      product: product,
+                      formattedPrice: formatPrice(product.price),
+                      formattedDate: formatDate(product.addedDate),
+                      onAddToCart: () => addToCart(product),
+                      onViewDetails: () => showProductDetails(product),
+                    );
+                  },
+                );
+              },
+            ),
         ],
       ),
     );
@@ -533,6 +661,7 @@ class DashboardProduct {
   final String imageUrl;
   final DateTime addedDate;
   final int stock;
+  final bool isActive;
 
   const DashboardProduct({
     required this.id,
@@ -543,7 +672,35 @@ class DashboardProduct {
     required this.imageUrl,
     required this.addedDate,
     required this.stock,
+    required this.isActive,
   });
+
+  factory DashboardProduct.fromJson(Map<String, dynamic> json) {
+    return DashboardProduct(
+      id: _toInt(json['id']),
+      name: json['name']?.toString() ?? '',
+      category: 'Uncategorized',
+      description: json['description']?.toString() ?? '',
+      price: _toDouble(json['price']),
+      imageUrl: json['image_url']?.toString() ?? '',
+      addedDate: DateTime.tryParse(
+            json['created_at']?.toString() ?? '',
+          )?.toLocal() ??
+          DateTime.now(),
+      stock: _toInt(json['stock_quantity']),
+      isActive: json['is_active'] == true,
+    );
+  }
+
+  static int _toInt(dynamic value) {
+    if (value is int) return value;
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static double _toDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
+  }
 }
 
 // ======================================
@@ -572,7 +729,6 @@ class DashboardProductCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     final isOutOfStock = product.stock <= 0;
-
     final statusColor =
         isOutOfStock ? colors.error : colors.tertiary;
 
@@ -591,28 +747,21 @@ class DashboardProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Image
+          // PRODUCT IMAGE
           Stack(
             children: [
               SizedBox(
                 height: 175,
                 width: double.infinity,
-                child: Image.network(
-                  product.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) {
-                    return Container(
-                      color: colors.surfaceContainerHighest,
-                      child: Center(
-                        child: Icon(
-                          Icons.image_not_supported_outlined,
-                          size: 45,
-                          color: colors.onSurfaceVariant,
-                        ),
+                child: product.imageUrl.isEmpty
+                    ? _placeholder(colors)
+                    : Image.network(
+                        product.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) {
+                          return _placeholder(colors);
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
               Positioned(
                 top: 12,
@@ -648,16 +797,14 @@ class DashboardProductCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.category,
+                    'Category not set',
                     style: TextStyle(
                       fontSize: 12,
                       color: colors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Text(
                     product.name,
                     maxLines: 1,
@@ -667,20 +814,18 @@ class DashboardProductCard extends StatelessWidget {
                       color: colors.onSurface,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Text(
-                    product.description,
+                    product.description.isEmpty
+                        ? 'No description available.'
+                        : product.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
-
                   const Spacer(),
-
                   Text(
                     formattedPrice,
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -688,9 +833,7 @@ class DashboardProductCard extends StatelessWidget {
                       color: colors.primary,
                     ),
                   ),
-
                   const SizedBox(height: 7),
-
                   Row(
                     children: [
                       Icon(
@@ -710,9 +853,7 @@ class DashboardProductCard extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 10),
-
                   Row(
                     children: [
                       Expanded(
@@ -734,9 +875,7 @@ class DashboardProductCard extends StatelessWidget {
                           ),
                         ),
                       ),
-
                       const SizedBox(width: 8),
-
                       Expanded(
                         child: SizedBox(
                           height: 36,
@@ -777,6 +916,19 @@ class DashboardProductCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _placeholder(ColorScheme colors) {
+    return Container(
+      color: colors.surfaceContainerHighest,
+      child: Center(
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          size: 45,
+          color: colors.onSurfaceVariant,
+        ),
       ),
     );
   }

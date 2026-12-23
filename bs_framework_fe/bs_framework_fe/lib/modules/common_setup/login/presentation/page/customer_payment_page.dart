@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'customer_cart.dart';
@@ -7,14 +6,10 @@ class CustomerPaymentPage extends StatefulWidget {
   const CustomerPaymentPage({super.key});
 
   @override
-  State<CustomerPaymentPage> createState() =>
-      _CustomerPaymentPageState();
+  State<CustomerPaymentPage> createState() => _CustomerPaymentPageState();
 }
 
-class _CustomerPaymentPageState
-    extends State<CustomerPaymentPage> {
-  static const Color primaryColor = Color(0xFF0D6EFD);
-
+class _CustomerPaymentPageState extends State<CustomerPaymentPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -27,7 +22,6 @@ class _CustomerPaymentPageState
   final _cvvController = TextEditingController();
 
   String selectedPaymentMethod = 'card';
-
   bool isProcessing = false;
 
   CustomerCart get cart => CustomerCart.instance;
@@ -47,94 +41,71 @@ class _CustomerPaymentPageState
   String formatPrice(num price) {
     final value = price.toInt().toString();
 
-    final formatted = value.replaceAllMapped(
+    return 'MMK ${value.replaceAllMapped(
       RegExp(r'\B(?=(\d{3})+(?!\d))'),
       (match) => ',',
-    );
-
-    return 'MMK $formatted';
-  }
-
-  void selectPaymentMethod(String method) {
-    setState(() {
-      selectedPaymentMethod = method;
-    });
+    )}';
   }
 
   void payNow() {
     if (cart.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Your cart is empty.'),
-        ),
+        const SnackBar(content: Text('Your cart is empty.')),
       );
       return;
     }
 
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     if (selectedPaymentMethod == 'card') {
-      if (_cardNumberController.text.replaceAll(' ', '').length < 12 ||
-          _cardHolderController.text.trim().isEmpty ||
+      if (_cardHolderController.text.trim().isEmpty ||
+          _cardNumberController.text.replaceAll(' ', '').length < 12 ||
           _expiryController.text.trim().isEmpty ||
           _cvvController.text.trim().length < 3) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Please enter valid card information.'),
-            backgroundColor: Colors.red,
+            content: Text('Please enter valid demo card information.'),
           ),
         );
         return;
       }
     }
 
-    // UI DEMO ONLY.
-    // No real payment is processed here.
-    // Do not create an order or clear the cart here.
-
     final colors = Theme.of(context).colorScheme;
 
     showDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          icon: Icon(
-            Icons.info_outline,
-            color: colors.primary,
-            size: 42,
-          ),
-          title: Text(
-            'Payment UI Demo',
-            style: TextStyle(color: colors.onSurface),
-          ),
-          content: Text(
-            'Your payment information has been entered. '
-            'Real payment processing is not connected yet.\n\n'
-            'Please connect a secure payment provider before '
-            'accepting real payments.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: colors.onSurfaceVariant),
-          ),
-          actions: [
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-              ),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        icon: Icon(
+          Icons.info_outline_rounded,
+          size: 48,
+          color: colors.primary,
+        ),
+        title: const Text(
+          'Payment UI Demo',
+          textAlign: TextAlign.center,
+        ),
+        content: const Text(
+          'Your information has been entered successfully.\n\n'
+          'Real payment processing is not connected yet. '
+          'Please connect a secure payment provider before '
+          'accepting real payments.',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('OK'),
             ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
     );
   }
 
@@ -145,61 +116,167 @@ class _CustomerPaymentPageState
 
     return Scaffold(
       backgroundColor: colors.surface,
-
       appBar: AppBar(
-        title: Text(
-          'Checkout & Payment',
-          style: TextStyle(
-            color: colors.onSurface,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        elevation: 0,
         backgroundColor: colors.surface,
         foregroundColor: colors.onSurface,
-        elevation: 0,
-        iconTheme: IconThemeData(color: colors.onSurface),
+        title: const Text(
+          'Checkout',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: false,
       ),
-
       body: ValueListenableBuilder<List<CustomerCartItem>>(
         valueListenable: cart.items,
         builder: (context, items, child) {
           if (items.isEmpty) {
-            return Center(
-              child: Text(
-                'Your cart is empty.',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            );
+            return _buildEmptyCart(colors);
           }
 
-          return Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(20),
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 850;
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1100),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCheckoutHeader(colors),
+
+                        const SizedBox(height: 24),
+
+                        if (isWide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 6,
+                                child: _buildMainForm(items),
+                              ),
+                              const SizedBox(width: 22),
+                              Expanded(
+                                flex: 4,
+                                child: _buildOrderPanel(items),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          _buildMainForm(items),
+                          const SizedBox(height: 22),
+                          _buildOrderPanel(items),
+                        ],
+
+                        const SizedBox(height: 24),
+
+                        _buildSecurityNote(colors),
+
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  // --------------------------------------------------
+  // CHECKOUT HEADER
+  // --------------------------------------------------
+
+  Widget _buildCheckoutHeader(ColorScheme colors) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            colors.primary,
+            colors.primary.withValues(alpha: 0.78),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionTitle(
-                  Icons.shopping_bag_outlined,
-                  'Product Information',
+                Text(
+                  'Almost there!',
+                  style: TextStyle(
+                    color: colors.onPrimary.withValues(alpha: 0.85),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-
-                const SizedBox(height: 12),
-
-                ...items.map(
-                  (item) => _buildProductItem(item),
+                const SizedBox(height: 7),
+                Text(
+                  'Complete Your Order',
+                  style: TextStyle(
+                    color: colors.onPrimary,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-
-                const SizedBox(height: 20),
-
-                _buildSectionTitle(
-                  Icons.person_outline,
-                  'Personal Details',
+                const SizedBox(height: 8),
+                Text(
+                  'Review your items and choose a payment method.',
+                  style: TextStyle(
+                    color: colors.onPrimary.withValues(alpha: 0.9),
+                    fontSize: 13,
+                  ),
                 ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 65,
+            height: 65,
+            decoration: BoxDecoration(
+              color: colors.onPrimary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(
+              Icons.shopping_bag_outlined,
+              color: colors.onPrimary,
+              size: 34,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                const SizedBox(height: 12),
+  // --------------------------------------------------
+  // MAIN FORM
+  // --------------------------------------------------
 
+  Widget _buildMainForm(List<CustomerCartItem> items) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionCard(
+            icon: Icons.person_outline_rounded,
+            title: 'Personal Information',
+            subtitle: 'Enter your contact details',
+            child: Column(
+              children: [
                 _buildTextField(
                   controller: _nameController,
                   label: 'Full Name',
@@ -212,9 +289,7 @@ class _CustomerPaymentPageState
                     return null;
                   },
                 ),
-
-                const SizedBox(height: 14),
-
+                const SizedBox(height: 16),
                 _buildTextField(
                   controller: _emailController,
                   label: 'Email Address',
@@ -235,9 +310,7 @@ class _CustomerPaymentPageState
                     return null;
                   },
                 ),
-
-                const SizedBox(height: 14),
-
+                const SizedBox(height: 16),
                 _buildTextField(
                   controller: _phoneController,
                   label: 'Phone Number',
@@ -256,205 +329,40 @@ class _CustomerPaymentPageState
                     return null;
                   },
                 ),
+              ],
+            ),
+          ),
 
-                const SizedBox(height: 22),
+          const SizedBox(height: 22),
 
-                _buildSectionTitle(
-                  Icons.payment_outlined,
-                  'Payment Method',
-                ),
-
-                const SizedBox(height: 12),
-
+          _buildSectionCard(
+            icon: Icons.account_balance_wallet_outlined,
+            title: 'Payment Method',
+            subtitle: 'Choose how you want to pay',
+            child: Column(
+              children: [
                 _buildPaymentMethodCard(
                   method: 'card',
                   title: 'Credit or Debit Card',
                   subtitle: 'Pay using your bank card',
-                  icon: Icons.credit_card,
+                  icon: Icons.credit_card_rounded,
                 ),
-
                 const SizedBox(height: 12),
-
                 _buildPaymentMethodCard(
                   method: 'mmqr',
                   title: 'MMQR',
                   subtitle: 'Scan QR code to make payment',
-                  icon: Icons.qr_code_2,
+                  icon: Icons.qr_code_2_rounded,
                 ),
+                const SizedBox(height: 18),
 
-                const SizedBox(height: 16),
-
-                if (selectedPaymentMethod == 'card')
-                  _buildCardInformation(),
-
-                if (selectedPaymentMethod == 'mmqr')
-                  _buildMMQRInformation(),
-
-                const SizedBox(height: 20),
-
-                _buildOrderSummary(),
-
-                const SizedBox(height: 20),
-
-                SizedBox(
-                  height: 52,
-                  child: ElevatedButton.icon(
-                    onPressed: isProcessing ? null : payNow,
-                    icon: const Icon(Icons.lock_outline),
-                    label: const Text(
-                      'Pay Now',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  'Demo UI only. Real payment processing is not connected.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  // ======================================
-  // SECTION TITLE
-  // ======================================
-
-  Widget _buildSectionTitle(IconData icon, String title) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        Icon(
-          icon,
-          color: colors.primary,
-          size: 22,
-        ),
-        const SizedBox(width: 9),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colors.onSurface,
-              ),
-        ),
-      ],
-    );
-  }
-
-  // ======================================
-  // PRODUCT ITEM
-  // ======================================
-
-  Widget _buildProductItem(CustomerCartItem item) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(9),
-            child: Image.network(
-              item.imageUrl,
-              width: 65,
-              height: 65,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 65,
-                  height: 65,
-                  color: colors.surfaceContainerLow,
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: colors.onSurfaceVariant,
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(width: 12),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                Text(
-                  item.category,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                Text(
-                  '${formatPrice(item.price)} × ${item.quantity}',
-                  style: TextStyle(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: selectedPaymentMethod == 'card'
+                      ? _buildCardInformation()
+                      : _buildMMQRInformation(),
                 ),
               ],
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          Flexible(
-            child: Text(
-              formatPrice(item.subtotal),
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                color: colors.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
             ),
           ),
         ],
@@ -462,9 +370,79 @@ class _CustomerPaymentPageState
     );
   }
 
-  // ======================================
-  // PERSONAL TEXT FIELD
-  // ======================================
+  // --------------------------------------------------
+  // SECTION CARD
+  // --------------------------------------------------
+
+  Widget _buildSectionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Widget child,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(
+                  icon,
+                  color: colors.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          child,
+        ],
+      ),
+    );
+  }
+
+  // --------------------------------------------------
+  // TEXT FIELD
+  // --------------------------------------------------
 
   Widget _buildTextField({
     required TextEditingController controller,
@@ -487,9 +465,7 @@ class _CustomerPaymentPageState
             fontSize: 13,
           ),
         ),
-
-        const SizedBox(height: 7),
-
+        const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -497,45 +473,34 @@ class _CustomerPaymentPageState
           style: TextStyle(color: colors.onSurface),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(
-              color: colors.onSurfaceVariant,
-            ),
-            prefixIcon: Icon(
-              icon,
-              color: colors.onSurfaceVariant,
-              size: 20,
-            ),
+            prefixIcon: Icon(icon, size: 20),
             filled: true,
-            fillColor: colors.surfaceContainerHighest,
+            fillColor: colors.surface,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 15,
+              horizontal: 15,
+              vertical: 16,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(
-                color: colors.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(
-                color: colors.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(13),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
                 color: colors.primary,
-                width: 1.5,
+                width: 1.6,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(color: colors.error),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(13),
               borderSide: BorderSide(
                 color: colors.error,
                 width: 1.5,
@@ -547,9 +512,9 @@ class _CustomerPaymentPageState
     );
   }
 
-  // ======================================
-  // PAYMENT METHOD CARD
-  // ======================================
+  // --------------------------------------------------
+  // PAYMENT METHOD
+  // --------------------------------------------------
 
   Widget _buildPaymentMethodCard({
     required String method,
@@ -561,36 +526,43 @@ class _CustomerPaymentPageState
     final isSelected = selectedPaymentMethod == method;
 
     return InkWell(
-      onTap: () => selectPaymentMethod(method),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
+      onTap: () {
+        setState(() {
+          selectedPaymentMethod = method;
+        });
+      },
+      borderRadius: BorderRadius.circular(15),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected
+              ? colors.primaryContainer.withValues(alpha: 0.45)
+              : colors.surface,
+          borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isSelected ? colors.primary : colors.outlineVariant,
+            color: isSelected
+                ? colors.primary
+                : colors.outlineVariant,
             width: isSelected ? 1.7 : 1,
           ),
         ),
         child: Row(
           children: [
             Container(
-              width: 45,
-              height: 45,
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(
                 icon,
-                color: colors.primary,
-                size: 25,
+                color: colors.onPrimaryContainer,
+                size: 24,
               ),
             ),
-
-            const SizedBox(width: 12),
-
+            const SizedBox(width: 13),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,9 +575,7 @@ class _CustomerPaymentPageState
                       fontSize: 14,
                     ),
                   ),
-
-                  const SizedBox(height: 4),
-
+                  const SizedBox(height: 5),
                   Text(
                     subtitle,
                     style: TextStyle(
@@ -616,14 +586,14 @@ class _CustomerPaymentPageState
                 ],
               ),
             ),
-
             Icon(
               isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked,
               color: isSelected
                   ? colors.primary
                   : colors.onSurfaceVariant,
+              size: 22,
             ),
           ],
         ),
@@ -631,18 +601,20 @@ class _CustomerPaymentPageState
     );
   }
 
-  // ======================================
+  // --------------------------------------------------
   // CARD INFORMATION
-  // ======================================
+  // --------------------------------------------------
 
   Widget _buildCardInformation() {
     final colors = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      key: const ValueKey('card_information'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
@@ -651,54 +623,51 @@ class _CustomerPaymentPageState
           Row(
             children: [
               Icon(
-                Icons.credit_card,
+                Icons.credit_card_rounded,
                 color: colors.primary,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 9),
               Text(
                 'Card Information',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
                   color: colors.onSurface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 17),
 
-          const SizedBox(height: 16),
-
-          _cardField(
+          _buildCardField(
             controller: _cardHolderController,
             label: 'Card Holder Name',
             hint: 'Name on card',
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
-          _cardField(
+          _buildCardField(
             controller: _cardNumberController,
             label: 'Card Number',
-            hint: 'Enter card number',
+            hint: 'Enter demo card number',
             keyboardType: TextInputType.number,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           Row(
             children: [
               Expanded(
-                child: _cardField(
+                child: _buildCardField(
                   controller: _expiryController,
                   label: 'Expiry Date',
                   hint: 'MM/YY',
                 ),
               ),
-
               const SizedBox(width: 12),
-
               Expanded(
-                child: _cardField(
+                child: _buildCardField(
                   controller: _cvvController,
                   label: 'CVV',
                   hint: 'CVV',
@@ -709,14 +678,34 @@ class _CustomerPaymentPageState
             ],
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 15),
 
-          Text(
-            'Demo form only. Do not enter real card details. '
-            'Real card entry must use a secure payment provider.',
-            style: TextStyle(
-              color: colors.tertiary,
-              fontSize: 11,
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: colors.tertiaryContainer,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: colors.onTertiaryContainer,
+                  size: 19,
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    'Demo form only. Do not enter real card details. '
+                    'Use a secure payment provider for real payments.',
+                    style: TextStyle(
+                      color: colors.onTertiaryContainer,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -724,11 +713,7 @@ class _CustomerPaymentPageState
     );
   }
 
-  // ======================================
-  // CARD FIELD
-  // ======================================
-
-  Widget _cardField({
+  Widget _buildCardField({
     required TextEditingController controller,
     required String label,
     required String hint,
@@ -748,9 +733,7 @@ class _CustomerPaymentPageState
             fontWeight: FontWeight.w600,
           ),
         ),
-
-        const SizedBox(height: 6),
-
+        const SizedBox(height: 7),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
@@ -760,27 +743,24 @@ class _CustomerPaymentPageState
             hintText: hint,
             hintStyle: TextStyle(
               color: colors.onSurfaceVariant,
+              fontSize: 12,
             ),
             filled: true,
             fillColor: colors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
-              vertical: 13,
+              vertical: 14,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
-              borderSide: BorderSide(
-                color: colors.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(11),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
-              borderSide: BorderSide(
-                color: colors.outlineVariant,
-              ),
+              borderRadius: BorderRadius.circular(11),
+              borderSide: BorderSide(color: colors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(11),
               borderSide: BorderSide(
                 color: colors.primary,
                 width: 1.5,
@@ -792,42 +772,47 @@ class _CustomerPaymentPageState
     );
   }
 
-  // ======================================
+  // --------------------------------------------------
   // MMQR INFORMATION
-  // ======================================
+  // --------------------------------------------------
 
   Widget _buildMMQRInformation() {
     final colors = Theme.of(context).colorScheme;
 
     return Container(
+      key: const ValueKey('mmqr_information'),
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(15),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         children: [
-          Icon(
-            Icons.qr_code_2,
-            color: colors.primary,
-            size: 85,
+          Container(
+            width: 110,
+            height: 110,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(
+              Icons.qr_code_2_rounded,
+              size: 75,
+              color: colors.onPrimaryContainer,
+            ),
           ),
-
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 16),
           Text(
             'MMQR Payment',
             style: TextStyle(
               color: colors.onSurface,
-              fontWeight: FontWeight.bold,
               fontSize: 17,
+              fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 8),
-
           Text(
             'The actual payment QR code will appear here '
             'after connecting the MMQR payment provider.',
@@ -835,11 +820,10 @@ class _CustomerPaymentPageState
             style: TextStyle(
               color: colors.onSurfaceVariant,
               fontSize: 13,
+              height: 1.5,
             ),
           ),
-
-          const SizedBox(height: 14),
-
+          const SizedBox(height: 15),
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 14,
@@ -847,7 +831,7 @@ class _CustomerPaymentPageState
             ),
             decoration: BoxDecoration(
               color: colors.tertiaryContainer,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Text(
               'QR Code Demo Placeholder',
@@ -863,86 +847,213 @@ class _CustomerPaymentPageState
     );
   }
 
-  // ======================================
-  // ORDER SUMMARY
-  // ======================================
+  // --------------------------------------------------
+  // ORDER PANEL
+  // --------------------------------------------------
 
-  Widget _buildOrderSummary() {
+  Widget _buildOrderPanel(List<CustomerCartItem> items) {
     final colors = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Order Summary',
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
+          Row(
+            children: [
+              Icon(
+                Icons.receipt_long_outlined,
+                color: colors.primary,
               ),
-            ),
+              const SizedBox(width: 9),
+              Text(
+                'Order Summary',
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 18),
+
+          ...items.map(_buildProductItem),
+
+          const SizedBox(height: 12),
+          Divider(color: colors.outlineVariant),
+          const SizedBox(height: 12),
 
           _summaryRow(
             'Total Products',
             '${cart.uniqueItems}',
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           _summaryRow(
             'Total Quantity',
             '${cart.totalItems}',
           ),
 
-          Divider(
-            height: 25,
-            color: colors.outlineVariant,
-          ),
+          const SizedBox(height: 16),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Total Amount',
-                style: TextStyle(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-
-              Flexible(
-                child: Text(
-                  formatPrice(cart.totalAmount),
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    color: colors.primary,
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: colors.primaryContainer.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Total Amount',
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
+                Flexible(
+                  child: Text(
+                    formatPrice(cart.totalAmount),
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      color: colors.primary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: FilledButton.icon(
+              onPressed: isProcessing ? null : payNow,
+              icon: const Icon(Icons.lock_outline_rounded),
+              label: const Text(
+                'Pay Now',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ],
+              style: FilledButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Center(
+            child: Text(
+              'Demo UI only. No real payment will be processed.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 10,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  // ======================================
+  // --------------------------------------------------
+  // PRODUCT ITEM
+  // --------------------------------------------------
+
+  Widget _buildProductItem(CustomerCartItem item) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 13),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Image.network(
+              item.imageUrl,
+              width: 62,
+              height: 62,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: 62,
+                  height: 62,
+                  color: colors.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.image_not_supported_outlined,
+                    color: colors.onSurfaceVariant,
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  '${formatPrice(item.price)} × ${item.quantity}',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            formatPrice(item.subtotal),
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              color: colors.primary,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --------------------------------------------------
   // SUMMARY ROW
-  // ======================================
+  // --------------------------------------------------
 
   Widget _summaryRow(String title, String value) {
     final colors = Theme.of(context).colorScheme;
@@ -957,7 +1068,6 @@ class _CustomerPaymentPageState
             fontSize: 13,
           ),
         ),
-
         Text(
           value,
           style: TextStyle(
@@ -967,6 +1077,82 @@ class _CustomerPaymentPageState
           ),
         ),
       ],
+    );
+  }
+
+  // --------------------------------------------------
+  // SECURITY NOTE
+  // --------------------------------------------------
+
+  Widget _buildSecurityNote(ColorScheme colors) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.shield_outlined,
+          color: colors.onSurfaceVariant,
+          size: 17,
+        ),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            'Secure payment integration is required for real transactions.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --------------------------------------------------
+  // EMPTY CART
+  // --------------------------------------------------
+
+  Widget _buildEmptyCart(ColorScheme colors) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(25),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Icon(
+                Icons.shopping_cart_outlined,
+                size: 48,
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Your Cart is Empty',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Please add some products before checkout.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
