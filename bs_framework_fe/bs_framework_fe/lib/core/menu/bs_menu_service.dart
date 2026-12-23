@@ -83,6 +83,18 @@ class BsMenuService {
             );
           }
           break;
+
+          case 'add_to_cart':
+          if (normalizedRole == 'customer') {
+            result.add(
+              const BsMenuItem(
+                title: 'Add to Cart',
+                routePath: '/customer/cart',
+                icon: Icons.shopping_cart_outlined,
+                permissionCode: 'add_to_cart.view',
+              ),
+            );
+          }
         case 'settlement':
           if (normalizedRole == 'merchant') {
             result.add(

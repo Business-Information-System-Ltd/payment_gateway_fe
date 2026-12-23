@@ -46,39 +46,61 @@ class BsPage extends StatelessWidget {
   final Widget? sidePanel;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(BsAppTheme.pagePadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (breadcrumb != null) ...[breadcrumb!, const SizedBox(height: 8)],
-          header ?? BsPageHeader(title: title),
-          if (toolbar != null) ...[const SizedBox(height: 10), toolbar!],
-          if (messagePanel != null) ...[
-            const SizedBox(height: 10),
-            messagePanel!,
-          ],
-          if (filterPanel != null) ...[
-            const SizedBox(height: 10),
-            filterPanel!,
-          ],
-          const SizedBox(height: 10),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: body),
-                if (sidePanel != null) ...[
-                  const SizedBox(width: 10),
-                  SizedBox(width: 320, child: sidePanel!),
-                ],
-              ],
-            ),
-          ),
-          if (footer != null) ...[const SizedBox(height: 10), footer!],
+Widget build(BuildContext context) {
+  final hasTitle = title.trim().isNotEmpty;
+
+  return Padding(
+    padding: const EdgeInsets.all(BsAppTheme.pagePadding),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (breadcrumb != null) ...[
+          breadcrumb!,
+          const SizedBox(height: 8),
         ],
-      ),
-    );
-  }
+
+        if (header != null)
+          header!
+        else if (hasTitle)
+          BsPageHeader(title: title),
+
+        if (toolbar != null) ...[
+          const SizedBox(height: 10),
+          toolbar!,
+        ],
+
+        if (messagePanel != null) ...[
+          const SizedBox(height: 10),
+          messagePanel!,
+        ],
+
+        if (filterPanel != null) ...[
+          const SizedBox(height: 10),
+          filterPanel!,
+        ],
+
+        if (hasTitle || header != null || toolbar != null)
+          const SizedBox(height: 10),
+
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: body),
+              if (sidePanel != null) ...[
+                const SizedBox(width: 10),
+                SizedBox(width: 320, child: sidePanel!),
+              ],
+            ],
+          ),
+        ),
+
+        if (footer != null) ...[
+          const SizedBox(height: 10),
+          footer!,
+        ],
+      ],
+    ),
+  );
+}
 }
