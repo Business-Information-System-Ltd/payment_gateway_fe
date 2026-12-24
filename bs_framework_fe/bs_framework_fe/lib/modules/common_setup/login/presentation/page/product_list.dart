@@ -27,6 +27,9 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
     ),
   );
 
+  final TextEditingController _searchController =
+      TextEditingController();
+
   String searchText = '';
   String selectedCategory = 'All';
 
@@ -39,6 +42,13 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
   void initState() {
     super.initState();
     loadProducts();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _dio.close();
+    super.dispose();
   }
 
   // ======================================
@@ -56,7 +66,6 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
     try {
       final preferences = await SharedPreferences.getInstance();
 
-      // Same key used by CustomerAuthStorage.
       final token = preferences.getString('customer_auth_token');
 
       if (token == null || token.trim().isEmpty) {
@@ -167,6 +176,14 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
 
       return matchesCategory && matchesSearch;
     }).toList();
+  }
+
+  void clearSearch() {
+    _searchController.clear();
+
+    setState(() {
+      searchText = '';
+    });
   }
 
   // ======================================
@@ -330,31 +347,55 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
   }
 
   // ======================================
-  // BUILD
+  // FIXED HEADER
   // ======================================
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+  Widget _buildFixedHeader(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(24, 18, 24, 18),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: colors.outlineVariant,
+            width: 1,
+          ),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // HEADER
+          // TITLE AND ROLE
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'Featured Products',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Product List',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Browse and manage your products',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              
+              const SizedBox(width: 10),
               IconButton(
                 tooltip: 'Refresh Products',
                 onPressed: isLoading ? null : loadProducts,
@@ -381,7 +422,7 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
                           Icon(
                             Icons.shopping_cart_outlined,
                             color: colors.primary,
-                            size: 20,
+                            size: 22,
                           ),
                           const SizedBox(width: 6),
                           Container(
@@ -407,20 +448,10 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
                   );
                 },
               ),
-              const SizedBox(width: 8),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    selectedCategory = 'All';
-                    searchText = '';
-                  });
-                },
-                child: const Text('View All'),
-              ),
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
 
           // SEARCH AND CATEGORY FILTER
           LayoutBuilder(
@@ -428,6 +459,7 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
               final isMobile = constraints.maxWidth < 600;
 
               final searchField = TextField(
+                controller: _searchController,
                 onChanged: (value) {
                   setState(() {
                     searchText = value;
@@ -443,6 +475,13 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
                     Icons.search,
                     color: colors.onSurfaceVariant,
                   ),
+                  suffixIcon: searchText.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear Search',
+                          onPressed: clearSearch,
+                          icon: const Icon(Icons.close),
+                        )
+                      : null,
                   filled: true,
                   fillColor: colors.surfaceContainerHighest,
                   contentPadding: const EdgeInsets.symmetric(
@@ -469,11 +508,13 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
                 ),
               );
 
-              final categoryDropdown = DropdownButtonFormField<String>(
+              final categoryDropdown =
+                  DropdownButtonFormField<String>(
                 initialValue: selectedCategory,
                 dropdownColor: colors.surface,
                 style: TextStyle(color: colors.onSurface),
                 decoration: InputDecoration(
+                  labelText: 'Category',
                   filled: true,
                   fillColor: colors.surfaceContainerHighest,
                   contentPadding: const EdgeInsets.symmetric(
@@ -518,132 +559,182 @@ class _CustomerDashboardPageState extends State<CustomerDashboardPage> {
 
               return Row(
                 children: [
-                  Expanded(flex: 2, child: searchField),
+                  Expanded(
+                    flex: 2,
+                    child: searchField,
+                  ),
                   const SizedBox(width: 16),
-                  Expanded(child: categoryDropdown),
+                  Expanded(
+                    child: categoryDropdown,
+                  ),
                 ],
               );
             },
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 5),
 
-          // CATEGORY INFORMATION
-          if (products.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                'Category filtering will be available when the '
-                'backend Product model includes a category field.',
-                style: theme.textTheme.bodySmall?.copyWith(
+          
+          
+        ],
+      ),
+    );
+  }
+
+  // ======================================
+  // SCROLLABLE PRODUCT CONTENT
+  // ======================================
+
+  Widget _buildProductContent(
+    BuildContext context,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(30),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 45,
+                color: colors.error,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                errorMessage!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.error),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: loadProducts,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Try Again'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (filteredProducts.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.inventory_2_outlined,
+                size: 50,
+                color: colors.onSurfaceVariant,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                products.isEmpty
+                    ? 'No products available.'
+                    : 'No products found.',
+                style: TextStyle(
                   color: colors.onSurfaceVariant,
                 ),
               ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (products.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              'Category filtering will be available when the '
+              'backend Product model includes a category field.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
+          ),
 
-          // LOADING
-          if (isLoading)
-            const Padding(
-              padding: EdgeInsets.all(50),
-              child: Center(
-                child: CircularProgressIndicator(),
+        // PRODUCT GRID
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 1200
+                ? 4
+                : constraints.maxWidth >= 800
+                    ? 3
+                    : constraints.maxWidth >= 500
+                        ? 2
+                        : 1;
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filteredProducts.length,
+              gridDelegate:
+                  SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 18,
+                mainAxisSpacing: 18,
+                mainAxisExtent: 390,
               ),
-            )
+              itemBuilder: (context, index) {
+                final product = filteredProducts[index];
 
-          // ERROR
-          else if (errorMessage != null)
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(30),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 45,
-                      color: colors.error,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      errorMessage!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: colors.error),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: loadProducts,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Try Again'),
-                    ),
-                  ],
-                ),
-              ),
-            )
-
-          // EMPTY
-          else if (filteredProducts.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(40),
-              child: Center(
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 50,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      products.isEmpty
-                          ? 'No products available.'
-                          : 'No products found.',
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-
-          // PRODUCT GRID
-          else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 1200
-                    ? 4
-                    : constraints.maxWidth >= 800
-                        ? 3
-                        : constraints.maxWidth >= 500
-                            ? 2
-                            : 1;
-
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: filteredProducts.length,
-                  gridDelegate:
-                      SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 18,
-                    mainAxisSpacing: 18,
-                    mainAxisExtent: 390,
-                  ),
-                  itemBuilder: (context, index) {
-                    final product = filteredProducts[index];
-
-                    return DashboardProductCard(
-                      product: product,
-                      formattedPrice: formatPrice(product.price),
-                      formattedDate: formatDate(product.addedDate),
-                      onAddToCart: () => addToCart(product),
-                      onViewDetails: () => showProductDetails(product),
-                    );
-                  },
+                return DashboardProductCard(
+                  product: product,
+                  formattedPrice: formatPrice(product.price),
+                  formattedDate: formatDate(product.addedDate),
+                  onAddToCart: () => addToCart(product),
+                  onViewDetails: () => showProductDetails(product),
                 );
               },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // ======================================
+  // BUILD
+  // ======================================
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // FIXED HEADER: DOES NOT SCROLL
+        _buildFixedHeader(context, theme, colors),
+
+        // ONLY PRODUCT CONTENT SCROLLS
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: _buildProductContent(
+              context,
+              theme,
+              colors,
             ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }

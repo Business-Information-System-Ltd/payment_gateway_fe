@@ -27,39 +27,40 @@ class CartPage extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Text(
+          'Remove Product',
+          style: TextStyle(
+            color: colors.onSurface,
+            fontWeight: FontWeight.bold,
           ),
-          title: Text(
-            'Remove Product',
-            style: TextStyle(color: colors.onSurface),
+        ),
+        content: Text(
+          'Are you sure you want to remove "${item.name}" from your cart?',
+          style: TextStyle(color: colors.onSurfaceVariant),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
           ),
-          content: Text(
-            'Are you sure you want to remove "${item.name}" from your cart?',
-            style: TextStyle(color: colors.onSurfaceVariant),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+          ElevatedButton(
+            onPressed: () {
+              cart.removeProduct(item.id);
+              Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
             ),
-            ElevatedButton(
-              onPressed: () {
-                cart.removeProduct(item.id);
-                Navigator.pop(dialogContext);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Remove'),
-            ),
-          ],
-        );
-      },
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -71,39 +72,40 @@ class CartPage extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Text(
+          'Clear Cart',
+          style: TextStyle(
+            color: colors.onSurface,
+            fontWeight: FontWeight.bold,
           ),
-          title: Text(
-            'Clear Cart',
-            style: TextStyle(color: colors.onSurface),
+        ),
+        content: Text(
+          'Are you sure you want to remove all products from your cart?',
+          style: TextStyle(color: colors.onSurfaceVariant),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
           ),
-          content: Text(
-            'Are you sure you want to remove all products from your cart?',
-            style: TextStyle(color: colors.onSurfaceVariant),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+          ElevatedButton(
+            onPressed: () {
+              cart.clearCart();
+              Navigator.pop(dialogContext);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
             ),
-            ElevatedButton(
-              onPressed: () {
-                cart.clearCart();
-                Navigator.pop(dialogContext);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Clear All'),
-            ),
-          ],
-        );
-      },
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -121,11 +123,13 @@ class CartPage extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: colors.onSurface,
+            fontSize: 21,
           ),
         ),
         backgroundColor: colors.surface,
         foregroundColor: colors.onSurface,
         elevation: 0,
+        scrolledUnderElevation: 0,
         actions: [
           ValueListenableBuilder<List<CustomerCartItem>>(
             valueListenable: cart.items,
@@ -137,16 +141,21 @@ class CartPage extends StatelessWidget {
               return TextButton.icon(
                 onPressed: () => showClearCartDialog(context, cart),
                 icon: const Icon(
-                  Icons.delete_outline,
+                  Icons.delete_outline_rounded,
                   color: Colors.red,
+                  size: 19,
                 ),
                 label: const Text(
                   'Clear Cart',
-                  style: TextStyle(color: Colors.red),
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               );
             },
           ),
+          const SizedBox(width: 8),
         ],
       ),
 
@@ -160,36 +169,53 @@ class CartPage extends StatelessWidget {
           return Column(
             children: [
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    _buildCartHeader(context, cart.totalItems),
+                child: ScrollConfiguration(
+                  behavior: const ScrollBehavior().copyWith(
+                    scrollbars: false,
+                  ),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                    children: [
+                      _buildCartHeader(context, cart.totalItems),
 
-                    const SizedBox(height: 18),
+                      const SizedBox(height: 25),
 
-                    Text(
-                      'Cart Items',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: colors.onSurface,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Cart Items',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          Text(
+                            '${items.length} Products',
+                            style: TextStyle(
+                              color: colors.onSurfaceVariant,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
 
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 14),
 
-                    ...items.map(
-                      (item) => _buildCartItem(
-                        context,
-                        cart,
-                        item,
+                      ...items.map(
+                        (item) => _buildCartItem(
+                          context,
+                          cart,
+                          item,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 12),
+                      const SizedBox(height: 10),
 
-                    _buildOrderSummary(context, cart),
-                  ],
+                      _buildOrderSummary(context, cart),
+                    ],
+                  ),
                 ),
               ),
 
@@ -220,54 +246,69 @@ class CartPage extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.outlineVariant),
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF0D6EFD),
+            Color(0xFF4285F4),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: primaryColor.withValues(alpha: 0.18),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 55,
+            height: 55,
             decoration: BoxDecoration(
-              color: primaryColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(
-              Icons.shopping_cart_outlined,
-              color: primaryColor,
+              Icons.shopping_cart_rounded,
+              color: Colors.white,
               size: 28,
             ),
           ),
-
-          const SizedBox(width: 14),
-
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Shopping Cart',
                   style: TextStyle(
-                    fontSize: 17,
+                    color: Colors.white,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
                   ),
                 ),
-
-                const SizedBox(height: 5),
-
+                const SizedBox(height: 6),
                 Text(
                   '$totalItems item(s) in your cart',
                   style: TextStyle(
-                    color: colors.onSurfaceVariant,
+                    color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,
                   ),
                 ),
               ],
             ),
+          ),
+          const Icon(
+            Icons.shopping_bag_outlined,
+            color: Colors.white70,
+            size: 30,
           ),
         ],
       ),
@@ -286,142 +327,173 @@ class CartPage extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.network(
-              item.imageUrl,
-              width: 100,
-              height: 115,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: 100,
-                  height: 115,
-                  color: colors.surfaceContainerHigh,
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: colors.onSurfaceVariant,
-                    size: 32,
-                  ),
-                );
-              },
-            ),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.65),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
-
-          const SizedBox(width: 14),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: colors.onSurface,
-                  ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.network(
+                  item.imageUrl,
+                  width: 100,
+                  height: 110,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 100,
+                      height: 110,
+                      color: colors.surfaceContainerHighest,
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: colors.onSurfaceVariant,
+                        size: 32,
+                      ),
+                    );
+                  },
                 ),
+              ),
 
-                const SizedBox(height: 5),
+              const SizedBox(width: 14),
 
-                Text(
-                  item.category,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  formatPrice(item.price),
-                  style: const TextStyle(
-                    color: primaryColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                Row(
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _quantityButton(
-                      context,
-                      icon: Icons.remove,
-                      onPressed: item.quantity <= 1
-                          ? null
-                          : () {
-                              cart.decreaseQuantity(item.id);
-                            },
+                    Text(
+                      item.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        height: 1.3,
+                        color: colors.onSurface,
+                      ),
                     ),
 
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
+                    const SizedBox(height: 6),
+
+                    Text(
+                      item.category,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 12,
                       ),
-                      child: Text(
-                        '${item.quantity}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: colors.onSurface,
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Text(
+                      formatPrice(item.price),
+                      style: const TextStyle(
+                        color: primaryColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Row(
+                      children: [
+                        _quantityButton(
+                          context,
+                          icon: Icons.remove_rounded,
+                          onPressed: item.quantity <= 1
+                              ? null
+                              : () {
+                                  cart.decreaseQuantity(item.id);
+                                },
                         ),
-                      ),
-                    ),
 
-                    _quantityButton(
-                      context,
-                      icon: Icons.add,
-                      onPressed: item.quantity >= item.stock
-                          ? null
-                          : () {
-                              cart.increaseQuantity(item.id);
-                            },
-                    ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                          ),
+                          child: Text(
+                            '${item.quantity}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ),
 
-                    const Spacer(),
+                        _quantityButton(
+                          context,
+                          icon: Icons.add_rounded,
+                          onPressed: item.quantity >= item.stock
+                              ? null
+                              : () {
+                                  cart.increaseQuantity(item.id);
+                                },
+                        ),
 
-                    IconButton(
-                      tooltip: 'Remove Product',
-                      onPressed: () {
-                        showRemoveDialog(context, cart, item);
-                      },
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: Colors.red,
-                        size: 22,
-                      ),
+                        const Spacer(),
+
+                        IconButton(
+                          tooltip: 'Remove Product',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            showRemoveDialog(context, cart, item);
+                          },
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: Colors.red,
+                            size: 21,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
+              ),
+            ],
+          ),
 
-                const SizedBox(height: 4),
+          const SizedBox(height: 12),
 
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'Subtotal: ${formatPrice(itemTotal)}',
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
+          Divider(
+            height: 1,
+            color: colors.outlineVariant,
+          ),
+
+          const SizedBox(height: 12),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Subtotal',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: colors.onSurfaceVariant,
                 ),
-              ],
-            ),
+              ),
+              Text(
+                formatPrice(itemTotal),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onSurface,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -436,19 +508,22 @@ class CartPage extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return SizedBox(
-      width: 32,
-      height: 32,
+      width: 34,
+      height: 34,
       child: IconButton(
         padding: EdgeInsets.zero,
         onPressed: onPressed,
         icon: Icon(icon, size: 17),
         style: IconButton.styleFrom(
-          backgroundColor: colors.surfaceContainerHigh,
-          foregroundColor: colors.onSurface,
-          disabledForegroundColor: colors.onSurfaceVariant
-              .withValues(alpha: 0.4),
+          backgroundColor: colors.surfaceContainerHighest,
+          foregroundColor: primaryColor,
+          disabledForegroundColor:
+              colors.onSurfaceVariant.withValues(alpha: 0.35),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
+            side: BorderSide(
+              color: colors.outlineVariant,
+            ),
           ),
         ),
       ),
@@ -462,25 +537,35 @@ class CartPage extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Order Summary',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: colors.onSurface,
-            ),
+          Row(
+            children: [
+              const Icon(
+                Icons.receipt_long_outlined,
+                color: primaryColor,
+                size: 21,
+              ),
+              const SizedBox(width: 9),
+              Text(
+                'Order Summary',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onSurface,
+                ),
+              ),
+            ],
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           _summaryRow(
             context,
@@ -488,7 +573,7 @@ class CartPage extends StatelessWidget {
             '${cart.totalItems}',
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           _summaryRow(
             context,
@@ -496,7 +581,7 @@ class CartPage extends StatelessWidget {
             formatPrice(cart.totalAmount),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           _summaryRow(
             context,
@@ -504,9 +589,12 @@ class CartPage extends StatelessWidget {
             'Calculated at checkout',
           ),
 
-          Divider(
-            height: 25,
-            color: colors.outlineVariant,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 17),
+            child: Divider(
+              height: 1,
+              color: colors.outlineVariant,
+            ),
           ),
 
           Row(
@@ -520,7 +608,6 @@ class CartPage extends StatelessWidget {
                   color: colors.onSurface,
                 ),
               ),
-
               Flexible(
                 child: Text(
                   formatPrice(cart.totalAmount),
@@ -553,10 +640,9 @@ class CartPage extends StatelessWidget {
           title,
           style: TextStyle(
             color: colors.onSurfaceVariant,
-            fontSize: 14,
+            fontSize: 13,
           ),
         ),
-
         Flexible(
           child: Text(
             value,
@@ -564,7 +650,7 @@ class CartPage extends StatelessWidget {
             style: TextStyle(
               color: colors.onSurface,
               fontWeight: FontWeight.w600,
-              fontSize: 14,
+              fontSize: 13,
             ),
           ),
         ),
@@ -581,12 +667,21 @@ class CartPage extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 18),
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border(
-          top: BorderSide(color: colors.outlineVariant),
+          top: BorderSide(
+            color: colors.outlineVariant,
+          ),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -604,13 +699,13 @@ class CartPage extends StatelessWidget {
                       fontSize: 12,
                     ),
                   ),
-
                   const SizedBox(height: 5),
-
                   Text(
                     formatPrice(cart.totalAmount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 17,
                       fontWeight: FontWeight.bold,
                       color: primaryColor,
                     ),
@@ -623,14 +718,15 @@ class CartPage extends StatelessWidget {
 
             Expanded(
               child: SizedBox(
-                height: 48,
+                height: 49,
                 child: ElevatedButton.icon(
                   onPressed: onCheckout,
-                  icon: const Icon(Icons.payment),
+                  icon: const Icon(Icons.payment_rounded, size: 19),
                   label: const Text(
                     'Checkout',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
+                      fontSize: 14,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -638,7 +734,7 @@ class CartPage extends StatelessWidget {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                 ),
@@ -668,12 +764,12 @@ class CartPage extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.shopping_cart_outlined,
-                size: 65,
+                size: 60,
                 color: primaryColor,
               ),
             ),
 
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
 
             Text(
               'Your Cart Is Empty',
@@ -695,7 +791,7 @@ class CartPage extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 25),
 
             ElevatedButton.icon(
               onPressed: () {
@@ -712,8 +808,9 @@ class CartPage extends StatelessWidget {
                   horizontal: 24,
                   vertical: 14,
                 ),
+                elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),

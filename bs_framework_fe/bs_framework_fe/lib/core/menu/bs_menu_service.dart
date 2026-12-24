@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import 'bs_menu_item.dart';
@@ -46,19 +47,6 @@ class BsMenuService {
           }
           break;
 
-        case 'customer_dashboard':
-          if (normalizedRole == 'customer') {
-            result.add(
-              const BsMenuItem(
-                title: 'Product List',
-                routePath: '/customer/dashboard',
-                icon: Icons.people_alt_outlined,
-                permissionCode: 'customer_dashboard.view',
-              ),
-            );
-          }
-          break;
-
         case 'customer_order':
           if (normalizedRole == 'merchant') {
             result.add(
@@ -71,20 +59,21 @@ class BsMenuService {
             );
           }
           break;
+
         case 'product_list':
           if (normalizedRole == 'customer') {
             result.add(
               const BsMenuItem(
                 title: 'Product List',
-                routePath: '/customer/product',
-                icon: Icons.shopping_cart_outlined,
+                routePath: '/customer/dashboard',
+                icon: Icons.list_alt_outlined,
                 permissionCode: 'product_list.view',
               ),
             );
           }
           break;
 
-          case 'add_to_cart':
+        case 'add_to_cart':
           if (normalizedRole == 'customer') {
             result.add(
               const BsMenuItem(
@@ -95,6 +84,8 @@ class BsMenuService {
               ),
             );
           }
+          break;
+
         case 'settlement':
           if (normalizedRole == 'merchant') {
             result.add(
@@ -107,18 +98,20 @@ class BsMenuService {
             );
           }
           break;
+
         case 'product':
-  if (normalizedRole == 'merchant') {
-    result.add(
-      const BsMenuItem(
-        title: 'Products',
-        routePath: '/merchant/products',
-        icon: Icons.inventory_2_outlined,
-        permissionCode: 'product.view',
-      ),
-    );
-  }
-  break;
+          if (normalizedRole == 'merchant') {
+            result.add(
+              const BsMenuItem(
+                title: 'Products',
+                routePath: '/merchant/products',
+                icon: Icons.inventory_2_outlined,
+                permissionCode: 'product.view',
+              ),
+            );
+          }
+          break;
+
         case 'settings':
           final profileItem = normalizedRole == 'merchant'
               ? const BsMenuItem(
